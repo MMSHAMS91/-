@@ -198,6 +198,7 @@ const PLATS=[{x:1240,y:116,w:64},{x:1320,y:96,w:52},{x:2190,y:112,w:72},{x:2880,
 const SPAWNS=[[220,['b']],[400,['sc','sc']],[600,['b','b']],[800,['v']],[960,['s','s']],[1120,['sc','sc','sc']],[1320,['b','b','s']],[1520,['v','v']],
  [1720,['b','s','b']],[2000,['sc','v','sc']],[2260,['b','b','b']],[2500,['v','v','v']],[2800,['s','b','s','b']],[3100,['sc','sc','sc','sc']],[3400,['b','v','b','v']]];
 const HOST=[[520,'mg'],[1260,'heart'],[1900,'bomb'],[2700,'mg'],[3320,'rpg']];
+const START_RPG=true; // مؤقت: البداية بالـ RPG
 const CPS=[900,1800,2700,3470];let cpReached=0,freedX=new Set();
 function loadSave(){try{return JSON.parse(localStorage.getItem('shamsSave')||'null')}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem('shamsSave')}catch(e){}}
@@ -205,7 +206,7 @@ function saveGame(){if(!P||P.dead||!cpReached)return;try{localStorage.setItem('s
 function showCont(){const sv=loadSave();const n=sv?CPS.indexOf(sv.cp)+1:0;$('contB').hidden=$('contOverB').hidden=!sv;if(sv)$('contB').textContent='كمّل من نقطة الحفظ '+n+' من '+CPS.length}
 function applySave(sv){cpReached=sv.cp;freedX=new Set(sv.freed||[]);P.x=sv.cp+8;cam=Math.max(0,sv.cp-100);score=sv.score|0;P.bombs=sv.bombs|0;P.gun=sv.gun==='mg'?'mg':'p';P.ammo=sv.ammo|0;P.hp=Math.min(5,Math.max(3,sv.hp|0));
  hostages=hostages.filter(h=>h.x>sv.cp&&!freedX.has(h.x));spawnIdx=SPAWNS.findIndex(q=>q[0]>cam+W);if(spawnIdx<0)spawnIdx=SPAWNS.length;hud(true)}
-function reset(){cpReached=0;freedX=new Set();P={x:40,y:GY-28,vx:0,vy:0,w:14,h:28,shootT:0,face:1,ground:true,hp:5,inv:0,cd:0,gun:'p',ammo:0,bombs:10,slash:0,anim:0,dead:false};
+function reset(){cpReached=0;freedX=new Set();P={x:40,y:GY-28,vx:0,vy:0,w:14,h:28,shootT:0,face:1,ground:true,hp:5,inv:0,cd:0,gun:START_RPG?'rpg':'p',ammo:START_RPG?20:0,bombs:10,slash:0,anim:0,dead:false};
  cam=0;enemies=[];bullets=[];ebullets=[];parts=[];pickups=[];grenades=[];spawnIdx=0;score=0;boss=null;lock=false;deadT=0;winT=0;
  hostages=HOST.map(([x,item])=>({x,y:GY-22,w:16,h:22,free:false,item,t:0}));
  $('bossbar').style.display='none';setTheme('main');hud(true)}
