@@ -87,13 +87,14 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
     <h1>شمس الصحراء</h1>
     <p class="big">مغامرة ركض وضرب نار على أنغام الحجاز</p>
     <p>اجري في الصحرا، اضرب الملثمين والعقارب والنسور، فك الأسرى المربوطين وخد هداياهم، وفي الآخر واجه العقرب الحديدي.</p>
+    <button class="btn" id="contB" hidden>كمّل من نقطة الحفظ</button>
     <button class="btn" id="startB">ابدأ المغامرة</button>
     <p class="keys">الكيبورد: الأسهم أو A/D للحركة · Z أو J ضرب · X أو مسافة نط · C أو K قنبلة · P إيقاف</p>
     <p class="keys">لما العدو يقرّب منك، الضربة بتبقى بالسيف تلقائياً</p>
     <p id="best" class="keys"></p>
   </div>
   <div id="pauseO" class="ov hide"><h2>استراحة محارب</h2><button class="btn" id="resumeB">كمّل</button></div>
-  <div id="overO" class="ov hide"><h2>وقعت في الرمال!</h2><p class="big" id="overS"></p><button class="btn" id="againB">حاول تاني</button></div>
+  <div id="overO" class="ov hide"><h2>وقعت في الرمال!</h2><p class="big" id="overS"></p><button class="btn" id="contOverB" hidden>ارجع لآخر نقطة حفظ</button><button class="btn" id="againB">ابدأ من الأول</button></div>
   <div id="winO" class="ov hide"><img class="bigface" alt=""><h2>انتصرت يا بطل!</h2><p class="big" id="winS"></p><p>العقرب الحديدي اتهزم والصحرا رجعت أمان.</p><button class="btn" id="again2B">العب تاني</button></div>
 </div>
 <div id="rot">لف الموبايل بالعرض عشان الشاشة تكبر</div>
@@ -193,7 +194,14 @@ const PLATS=[{x:1240,y:116,w:64},{x:1320,y:96,w:52},{x:2190,y:112,w:72},{x:2880,
 const SPAWNS=[[220,['b']],[400,['sc','sc']],[600,['b','b']],[800,['v']],[960,['s','s']],[1120,['sc','sc','sc']],[1320,['b','b','s']],[1520,['v','v']],
  [1720,['b','s','b']],[2000,['sc','v','sc']],[2260,['b','b','b']],[2500,['v','v','v']],[2800,['s','b','s','b']],[3100,['sc','sc','sc','sc']],[3400,['b','v','b','v']]];
 const HOST=[[520,'mg'],[1260,'heart'],[1900,'bomb'],[2700,'mg'],[3320,'heart']];
-function reset(){P={x:40,y:GY-22,vx:0,vy:0,w:12,h:22,face:1,ground:true,hp:5,inv:0,cd:0,gun:'p',ammo:0,bombs:10,slash:0,anim:0,dead:false};
+const CPS=[900,1800,2700,3470];let cpReached=0,freedX=new Set();
+function loadSave(){try{return JSON.parse(localStorage.getItem('shamsSave')||'null')}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem('shamsSave')}catch(e){}}
+function saveGame(){if(!P||P.dead||!cpReached)return;try{localStorage.setItem('shamsSave',JSON.stringify({cp:cpReached,score,bombs:P.bombs,gun:P.gun,ammo:P.ammo,hp:Math.max(3,P.hp),freed:[...freedX]}))}catch(e){}}
+function showCont(){const sv=loadSave();const n=sv?CPS.indexOf(sv.cp)+1:0;$('contB').hidden=$('contOverB').hidden=!sv;if(sv)$('contB').textContent='كمّل من نقطة الحفظ '+n+' من '+CPS.length}
+function applySave(sv){cpReached=sv.cp;freedX=new Set(sv.freed||[]);P.x=sv.cp+8;cam=Math.max(0,sv.cp-100);score=sv.score|0;P.bombs=sv.bombs|0;P.gun=sv.gun==='mg'?'mg':'p';P.ammo=sv.ammo|0;P.hp=Math.min(5,Math.max(3,sv.hp|0));
+ hostages=hostages.filter(h=>h.x>sv.cp&&!freedX.has(h.x));spawnIdx=SPAWNS.findIndex(q=>q[0]>cam+W);if(spawnIdx<0)spawnIdx=SPAWNS.length;hud(true)}
+function reset(){cpReached=0;freedX=new Set();P={x:40,y:GY-22,vx:0,vy:0,w:12,h:22,face:1,ground:true,hp:5,inv:0,cd:0,gun:'p',ammo:0,bombs:10,slash:0,anim:0,dead:false};
  cam=0;enemies=[];bullets=[];ebullets=[];parts=[];pickups=[];grenades=[];spawnIdx=0;score=0;boss=null;lock=false;deadT=0;winT=0;
  hostages=HOST.map(([x,item])=>({x,y:GY-16,w:14,h:16,free:false,item,t:0}));
  $('bossbar').style.display='none';setTheme('main');hud(true)}
@@ -203,13 +211,14 @@ function hud(force){const s='♥'.repeat(Math.max(0,P.hp))+'♡'.repeat(Math.max
  $('score').textContent=score;$('bombs').textContent=P.bombs;$('gun').textContent=P.gun==='mg'?'رشاش '+P.ammo:'مسدس'}
 function banner(t,id='banner'){const b=$(id);b.textContent=t;b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
 function goFull(){const d=document.documentElement;if(!d.requestFullscreen&&!d.webkitRequestFullscreen)return;try{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
-function start(){if(!document.fullscreenElement&&!document.webkitFullscreenElement&&!matchMedia('(display-mode: fullscreen)').matches)goFull();document.body.classList.add('playing');initAudio();reset();['title','overO','winO','pauseO'].forEach(i=>$(i).classList.add('hide'));state='play';banner('يلا بينا!')}
+function start(fromSave){if(fromSave!==true)fromSave=false;if(!document.fullscreenElement&&!document.webkitFullscreenElement&&!matchMedia('(display-mode: fullscreen)').matches)goFull();document.body.classList.add('playing');initAudio();reset();const sv=fromSave&&loadSave();if(sv)applySave(sv);else clearSave();['title','overO','winO','pauseO'].forEach(i=>$(i).classList.add('hide'));state='play';banner(sv?'كمّل يا بطل!':'يلا بينا!')}
 function togglePause(){if(state==='play'){document.body.classList.remove('playing');state='pause';$('pauseO').classList.remove('hide');AC&&AC.suspend()}else if(state==='pause'){document.body.classList.add('playing');if(!document.fullscreenElement)goFull();state='play';$('pauseO').classList.add('hide');AC&&AC.resume()}}
-$('startB').onclick=start;$('fsB').onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFull()};
-document.addEventListener('fullscreenchange',()=>setTimeout(fit,100));$('againB').onclick=start;$('again2B').onclick=start;$('resumeB').onclick=togglePause;$('pauseB').onclick=togglePause;
+$('startB').onclick=()=>start(false);$('fsB').onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFull()};
+document.addEventListener('fullscreenchange',()=>setTimeout(fit,100));$('againB').onclick=()=>start(false);$('again2B').onclick=()=>start(false);$('contB').onclick=()=>start(true);$('contOverB').onclick=()=>start(true);
+setInterval(()=>{if(state==='play')saveGame()},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){saveGame();togglePause()}});$('resumeB').onclick=togglePause;$('pauseB').onclick=togglePause;
 $('mute').onclick=()=>{muted=!muted;if(mus)mus.gain.value=muted?0:.55;$('mute').textContent=muted?'✕':'♪'};
 function finish(win){document.body.classList.remove('playing');try{if(score>best){best=score;localStorage.setItem('shamsBest',best)}}catch(e){}
- $('best').textContent='أعلى نتيجة: '+best;const msg='نتيجتك '+score+' · أعلى نتيجة '+best;
+ if(win)clearSave();showCont();$('best').textContent='أعلى نتيجة: '+best;const msg='نتيجتك '+score+' · أعلى نتيجة '+best;
  $('bossbar').style.display='none';if(win){state='win';$('winS').textContent=msg;$('winO').classList.remove('hide')}else{state='over';$('overS').textContent=msg;$('overO').classList.remove('hide')}}
 
 /* ---------- helpers ---------- */
@@ -249,6 +258,7 @@ function update(){frame++;
  // camera & boss
  if(!lock){cam=Math.max(cam,P.x-130);if(cam>=END){cam=END;lock=true;boss={x:cam+W+20,y:GY-44,w:66,h:44,hp:110,max:110,t:0,enter:true,flash:0,dir:-1,k:0,anim:0};
   $('bossbar').style.display='block';$('bossHp').style.width='100%';setTheme('boss');banner('العقرب الحديدي!')}}
+ for(const c of CPS)if(c>cpReached&&P.x>=c&&!P.dead){cpReached=c;saveGame();banner('✓ نقطة حفظ','toast');sfx.pick();puff(c-cam+cam,GY-28,10,['#ffd23f','#fff'])}
  while(spawnIdx<SPAWNS.length&&cam+W>=SPAWNS[spawnIdx][0]){SPAWNS[spawnIdx][1].forEach((t,i)=>spawn(t,i*26));spawnIdx++}
  // fire
  if(!P.dead&&keys.f&&P.cd<=0){
@@ -310,7 +320,7 @@ function update(){frame++;
  pickups=pickups.filter(p=>!p.gone);
  updParts();if(shake>0)shake--;prevKeys();hud();
 }
-function freeH(h){h.free=true;h.t=0;score+=500;sfx.free();pickups.push({x:h.x+3,y:h.y-4,w:h.item==='mg'?10:8,h:7,vy:-2.5,type:h.item});puff(h.x+7,h.y+4,8,['#efe9dc','#8a5a2b'])}
+function freeH(h){h.free=true;freedX.add(h.x);h.t=0;score+=500;sfx.free();pickups.push({x:h.x+3,y:h.y-4,w:h.item==='mg'?10:8,h:7,vy:-2.5,type:h.item});puff(h.x+7,h.y+4,8,['#efe9dc','#8a5a2b'])}
 function updParts(){for(const p of parts){p.life--;if(!p.boom&&!p.slash){p.x+=p.vx;p.y+=p.vy;p.vy+=.09}}parts=parts.filter(p=>p.life>0)}
 function prevKeys(){for(const k in keys)prev[k]=keys[k]}
 
@@ -371,6 +381,8 @@ function draw(){
  ctx.save();if(shake)ctx.translate(rnd(-2,2)|0,rnd(-2,2)|0);
  drawBG();
  if(state!=='title'){drawPlats();
+  for(const c of CPS){const x=Math.round(c-cam);if(x<-20||x>W+10)continue;const up=c<=cpReached;ctx.fillStyle='#4b2d1b';ctx.fillRect(x,GY-30,2,30);ctx.fillStyle='#e0aa2a';ctx.fillRect(x-1,GY-32,4,2);
+   const fy=up?GY-29:GY-12,wv=Math.round(Math.sin(frame/6+c)*1);ctx.fillStyle=up?'#2f9e5a':'#8f8a80';ctx.fillRect(x+2,fy+wv,11,7);ctx.fillStyle=up?'#fff3c4':'#c9c0ae';ctx.fillRect(x+6,fy+2+wv,3,3);ctx.fillStyle='#00000033';ctx.fillRect(x-3,GY,8,2)}
   for(const h of hostages){const img=h.free?hostFree:hostTied;const x=h.x-cam;if(h.free&&h.t<45)blit(img,x,h.y-(h.t<20?Math.abs(Math.sin(h.t/4))*6:0));else blit(img,x,h.y,h.free)}
   for(const p of pickups){const img=icons[p.type];blit(img,p.x-cam,p.y+(p.vy?0:Math.sin(frame/8)))}
   for(const e of enemies)e.type==='b'?drawBandit(e):e.type==='sc'?drawScorp(e):drawVult(e);
@@ -388,7 +400,7 @@ function draw(){
 let last=0,acc=0;
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(100,ts-last||16);last=ts;
  if(state==='play'||state==='bossdie'){acc+=dt;while(acc>=16.67&&(state==='play'||state==='bossdie')){update();acc-=16.67}}else acc=0;draw()}
-reset();state='title';requestAnimationFrame(loop);
+reset();state='title';showCont();requestAnimationFrame(loop);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
