@@ -123,6 +123,7 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
     <div class="row"><label>ضرب مستمر</label><button class="opt" data-s="auto" data-v="0">لأ</button><button class="opt" data-s="auto" data-v="1">أيوه (دوسة تشغّل وتوقف)</button></div>
     <div class="row"><label>اهتزاز الشاشة</label><button class="opt" data-s="shake" data-v="1">شغال</button><button class="opt" data-s="shake" data-v="0">مقفول</button></div>
     <div class="row"><label>اهتزاز الموبايل</label><button class="opt" data-s="vib" data-v="1">شغال</button><button class="opt" data-s="vib" data-v="0">مقفول</button></div>
+    <div class="row"><label>غش (صحة ما بتنقصش)</label><button class="opt" data-s="god" data-v="0">مقفول</button><button class="opt" data-s="god" data-v="1">شغال</button></div>
     <div class="row"><label for="musV">صوت الموسيقى</label><input type="range" id="musV" min="0" max="100"></div>
     <div class="row"><label for="sfxV">صوت المؤثرات</label><input type="range" id="sfxV" min="0" max="100"></div>
     <button class="btn sm" id="setBack">تمام</button></div>
@@ -224,11 +225,11 @@ function setTheme(t){if(theme!==t){theme=t;mStep=0}}
 /* ---------- input ---------- */
 const keys={l:0,r:0,j:0,f:0,g:0,w:0},prev={};
 const KM={KeyQ:'w',KeyE:'w',Tab:'w',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',KeyX:'j',Space:'j',KeyZ:'f',KeyJ:'f',KeyC:'g',KeyK:'g'};
-const SET={bs:64,touch:'auto',lefty:'0',auto:'0',shake:matchMedia('(prefers-reduced-motion: reduce)').matches?'0':'1',vib:'1',mus:55,sfx:70};
+const SET={god:'0',bs:64,touch:'auto',lefty:'0',auto:'0',shake:matchMedia('(prefers-reduced-motion: reduce)').matches?'0':'1',vib:'1',mus:55,sfx:70};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('shamsSettings')||'{}'))}catch(e){}
 function applySet(){document.documentElement.style.setProperty('--bs',SET.bs+'px');const b=document.body.classList;b.toggle('lefty',SET.lefty==='1');b.toggle('touchOn',SET.touch==='on');b.toggle('touchOff',SET.touch==='off');if(SET.touch==='on')b.add('touch');else if(!isTouch)b.remove('touch');
  document.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',String(SET[o.dataset.s])===o.dataset.v));$('musV').value=SET.mus;$('sfxV').value=SET.sfx;if(mus&&!muted)mus.gain.value=SET.mus/100;if(sfxG)sfxG.gain.value=SET.sfx/100;try{localStorage.setItem('shamsSettings',JSON.stringify(SET))}catch(e){}}
-document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{SET[o.dataset.s]=o.dataset.v;applySet()});
+document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{SET[o.dataset.s]=o.dataset.v;applySet();if(P)hud(true)});
 $('musV').oninput=e=>{SET.mus=+e.target.value;applySet()};$('sfxV').oninput=e=>{SET.sfx=+e.target.value;applySet()};
 let setFrom=null;function openSet(from){setFrom=from;if(from)$(from).classList.add('hide');$('setO').classList.remove('hide')}
 function closeSet(){$('setO').classList.add('hide');if(setFrom)$(setFrom).classList.remove('hide')}
@@ -299,7 +300,7 @@ function reset(){cpReached=0;freedX=new Set();HR=null;P={x:40,y:GY-28,vx:0,vy:0,
 let hudCache='';
 const WPN={mg:{name:'رشاش',ammo:160,c:'#6b7d2a',l:'H'},sg:{name:'شوتجن',ammo:30,c:'#8a4b1e',l:'S'},fl:{name:'قاذف لهب',ammo:220,c:'#c0391b',l:'F'},lz:{name:'ليزر',ammo:40,c:'#1d8fb3',l:'L'},rpg:{name:'آر بي جي',ammo:10,c:'#4b5320',l:'R'}};
 function hud(force){const s=P.hp+'|'+score+'|'+P.bombs+'|'+P.gun+P.ammo+'|'+Object.keys(P.bag).length;
- if(!force&&s===hudCache)return;hudCache=s;const f=P.hp/MAXHP;$('hpb').style.width=f*100+'%';$('hpb').style.background=f>.5?'#4cd964':f>.25?'#ffcc00':'#ff3b30';$('hpn').textContent=P.hp;$('hpm').setAttribute('aria-valuenow',P.hp);
+ if(!force&&s===hudCache)return;hudCache=s;const f=P.hp/MAXHP;$('hpb').style.width=f*100+'%';$('hpb').style.background=f>.5?'#4cd964':f>.25?'#ffcc00':'#ff3b30';$('hpn').textContent=SET.god==='1'?'∞':P.hp;$('hpm').setAttribute('aria-valuenow',P.hp);
  $('score').textContent=score;$('bombs').textContent=P.bombs;$('gun').textContent=WPN[P.gun]?WPN[P.gun].name+' '+P.ammo:'مسدس';$('gunI').src='assets/icons/'+P.gun+'.png';const nb=Object.keys(P.bag).filter(k=>P.bag[k]>0).length;$('bagN').textContent=nb?'+'+nb:''}
 function banner(t,id='banner'){const b=$(id);b.textContent=t;b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
 function goFull(){const d=document.documentElement;if(!d.requestFullscreen&&!d.webkitRequestFullscreen)return;try{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
@@ -338,7 +339,7 @@ let HR=null;const MAXHP=60,ORD=['p','mg','sg','fl','lz','rpg'];
 function give(g,n){if(P.gun===g){P.ammo+=n;return}if(P.gun!=='p')P.bag[P.gun]=P.ammo;P.ammo=(P.bag[g]||0)+n;delete P.bag[g];P.gun=g}
 function noAmmo(){P.ammo=0;const o=ORD.find(k=>k!=='p'&&P.bag[k]>0);if(o){P.gun=o;P.ammo=P.bag[o];delete P.bag[o]}else P.gun='p';hud(true)}
 function switchW(){const have=ORD.filter(k=>k==='p'||k===P.gun||P.bag[k]>0);if(have.length<2)return;const nx=have[(have.indexOf(P.gun)+1)%have.length];if(P.gun!=='p')P.bag[P.gun]=P.ammo;P.gun=nx;P.ammo=nx==='p'?0:P.bag[nx];delete P.bag[nx];tone(500,900,.06,'square',.05);banner(WPN[nx]?WPN[nx].name:'مسدس','toast');hud(true)}
-function hurt(d=6){if(P.inv>0||P.dead||P.shield>0){if(P.shield>0&&!P.dead)puff(P.x+7,P.y+10,2,['#7ff6e8','#ffe9a0']);return}P.hp=Math.max(0,P.hp-d);P.inv=70;sfx.hurt();shake=6;vib(d>=10?90:50);puff(P.x+6,P.y+10,8,['#ff3b4a','#c8885c']);
+function hurt(d=6){if(SET.god==='1'&&!P.dead){if(P.inv<=0){P.inv=30;puff(P.x+7,P.y+10,3,['#ffe9a0','#fff'])}return}if(P.inv>0||P.dead||P.shield>0){if(P.shield>0&&!P.dead)puff(P.x+7,P.y+10,2,['#7ff6e8','#ffe9a0']);return}P.hp=Math.max(0,P.hp-d);P.inv=70;sfx.hurt();shake=6;vib(d>=10?90:50);puff(P.x+6,P.y+10,8,['#ff3b4a','#c8885c']);
  if(P.hp<=0){P.dead=true;P.vy=-4;deadT=0}}
 function spawn(type,ox){const x=cam+W+10+ox;let e;
  if(type==='b'||type==='s')e={type:'b',sword:type==='s',x,y:GY-28,w:14,h:28,shot:0,hp:type==='s'?2:3,t:rnd(20,80)|0,dir:-1,flash:0,anim:0};
