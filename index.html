@@ -80,7 +80,7 @@ h1.lg{margin:0;line-height:0}
 #pad .fire.auto{box-shadow:0 0 0 4px #ffd23f}
 #pad button.ib{background:var(--i) center/contain no-repeat!important;background-color:transparent!important;border:0!important;backdrop-filter:none;opacity:.78;border-radius:50%}
 #pad button.ib.on{background-image:var(--p)!important;opacity:1;transform:scale(.94)}
-#pad .act{gap:6px;align-items:flex-end}#pad .col{display:flex;flex-direction:column;gap:6px;align-items:center}
+#pad .act{gap:10px;align-items:flex-end}#pad .act button.ib:not(.fire){width:calc(var(--bs,62px)*1.1);height:calc(var(--bs,62px)*1.1)}#pad .act .fire{width:calc(var(--bs,62px)*1.45)!important;height:calc(var(--bs,62px)*1.45)!important}#pad .col{display:flex;flex-direction:column;gap:6px;align-items:center}
 #joy{width:calc(var(--bs,62px)*2.3);height:calc(var(--bs,62px)*2.3);background:url(assets/ui_dpad0.png) center/contain no-repeat;opacity:.55;touch-action:none;pointer-events:auto;border-radius:50%}
 #joy[data-d]:not([data-d=""]){opacity:.85}#joy[data-d=l]{background-image:url(assets/ui_dpad1.png)}#joy[data-d=r]{background-image:url(assets/ui_dpad2.png)}#joy[data-d=u]{background-image:url(assets/ui_dpad3.png)}#joy[data-d=d]{background-image:url(assets/ui_dpad4.png)}
 .lefty #pad{flex-direction:row-reverse}
@@ -162,7 +162,7 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
 <div id="rot">لف الموبايل بالعرض عشان الشاشة تكبر</div>
 <div id="pad">
   <div class="g" id="dpad" role="group" aria-label="الحركة"><div id="joy" role="img" aria-label="أسهم الحركة: شمال ويمين، فوق نط، تحت انبطاح"></div></div>
-  <div class="g act" role="group" aria-label="الأكشن"><div class="col"><button data-k="w" class="ib" style="--i:url(assets/ui_sw0.png);--p:url(assets/ui_sw1.png)" aria-label="تبديل السلاح"></button><button data-k="d" class="ib" style="--i:url(assets/ui_prone0.png);--p:url(assets/ui_prone1.png)" aria-label="انبطاح"></button></div><div class="col"><button data-k="g" class="ib" style="--i:url(assets/ui_gren0.png);--p:url(assets/ui_gren1.png)" aria-label="قنبلة"></button><button data-k="j" class="ib" style="--i:url(assets/ui_jump0.png);--p:url(assets/ui_jump1.png)" aria-label="نط"></button></div><div class="col"><button data-k="m" class="ib" style="--i:url(assets/ui_knife0.png);--p:url(assets/ui_knife1.png)" aria-label="سكينة"></button><button data-k="f" class="ib fire" style="--i:url(assets/ui_fire0.png);--p:url(assets/ui_fire1.png)" aria-label="ضرب"></button></div></div>
+  <div class="g act" role="group" aria-label="الأكشن"><div class="col"><button data-k="w" class="ib" style="--i:url(assets/ui_sw0.png);--p:url(assets/ui_sw1.png)" aria-label="تبديل السلاح"></button><button data-k="m" class="ib" style="--i:url(assets/ui_knife0.png);--p:url(assets/ui_knife1.png)" aria-label="سكينة"></button></div><div class="col"><button data-k="g" class="ib" style="--i:url(assets/ui_gren0.png);--p:url(assets/ui_gren1.png)" aria-label="قنبلة"></button><button data-k="f" class="ib fire" style="--i:url(assets/ui_fire0.png);--p:url(assets/ui_fire1.png)" aria-label="ضرب"></button></div></div>
 </div>
 <script>
 {
@@ -307,7 +307,7 @@ document.querySelectorAll('#pad .g:not(#dpad) button').forEach(b=>{const k=b.dat
  const off=e=>{if(k==='f'&&SET.auto==='1')return;keys[k]=0;b.classList.remove('on')};
  b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));});
 {const jy=$('joy');let pid=null,jj=0,jd=0;
- const set=(x,y)=>{const r=jy.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),R=r.width/2,dz=R*.16,up=dy<-R*.45?1:0,dn=dy>R*.45?1:0;
+ const set=(x,y)=>{const r=jy.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),R=r.width/2,dz=R*.16,up=dy<-R*.35?1:0,dn=dy>R*.4?1:0;
   keys.l=dx<-dz?1:0;keys.r=dx>dz?1:0;if(up!==jj){jj=up;keys.j=up}if(dn!==jd){jd=dn;keys.d=dn}
   jy.dataset.d=Math.abs(dy)>Math.abs(dx)?(up?'u':dn?'d':''):(dx<-dz?'l':dx>dz?'r':'')};
  const clear=()=>{pid=null;keys.l=keys.r=0;if(jj)keys.j=0;if(jd)keys.d=0;jj=jd=0;jy.dataset.d=''};
