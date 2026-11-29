@@ -8,10 +8,10 @@
 <link rel="manifest" href="manifest.json?v=2">
 <link rel="apple-touch-icon" href="icon-512.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
-<meta name="apple-mobile-web-app-title" content="شمس الصحراء">
+<meta name="apple-mobile-web-app-title" content="العاصفة">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>شمس الصحراء</title>
+<title>العاصفة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -122,9 +122,9 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
   <div id="toast"></div>
   <div id="title" class="ov">
     <img class="bigface" alt="">
-    <h1>شمس الصحراء</h1>
-    <p class="big">مغامرة ركض وضرب نار على أنغام الحجاز</p>
-    <p>14 مرحلة في 3 فصول: صحرا مصر، الاتحاد السوفييتي، وجبهة أوروبا. فك الأسرى وخد هداياهم، واهزم كل الزعماء.</p>
+    <h1>العاصفة</h1>
+    <p class="big">بطل واحد… ضد جيوش كاملة</p>
+    <p>من رمال مصر لتلج موسكو لسما أوروبا. 14 مرحلة، 3 جبهات، وزعما ميرحموش. فك الأسرى، اركب الشيلكا، ولو اتزنقت… الزرار النووي موجود.</p>
     <button class="btn" id="contB" hidden>كمّل من نقطة الحفظ</button>
     <button class="btn" id="startB">ابدأ المغامرة</button>
     <button class="btn sm" id="instB" hidden>📲 نزّل اللعبة كتطبيق على موبايلك</button>
@@ -134,7 +134,7 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
     <p class="keys">لما العدو يقرّب منك، الضربة بتبقى بالسيف تلقائياً</p>
     <p id="best" class="keys"></p>
   </div>
-  <div id="instO" class="ov hide" role="dialog" aria-label="تنزيل التطبيق"><h2>📲 نزّل شمس الصحراء</h2><p class="big" id="instT"></p><button class="btn" id="instX">تمام</button></div>
+  <div id="instO" class="ov hide" role="dialog" aria-label="تنزيل التطبيق"><h2>📲 نزّل العاصفة</h2><p class="big" id="instT"></p><button class="btn" id="instX">تمام</button></div>
   <div id="askO" class="ov hide" role="dialog" aria-label="طلب دعم"><h2>الزعيم قرّب!</h2><p class="big">تطلب مدرعة شيلكا ZU-23-4 تنزلك بالبراشوت؟</p><div class="row"><button class="btn" id="askYes">أيوه، نزّلها</button><button class="btn sm" id="askNo">لأ، هكمّل لوحدي</button></div></div>
   <div id="pauseO" class="ov hide" role="dialog" aria-label="إيقاف مؤقت"><h2>استراحة محارب</h2><button class="btn" id="resumeB">كمّل</button><div class="row"><button class="btn sm" id="set3B">الإعدادات</button><button class="btn sm" id="quitB">القائمة الرئيسية</button></div></div>
   <div id="selO" class="ov hide" role="dialog" aria-label="اختيار المرحلة"><h2>اختار المرحلة</h2><div class="grid" id="selGrid"></div><button class="btn sm" id="selBack">رجوع</button></div>
