@@ -152,7 +152,7 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
 <div id="rot">لف الموبايل بالعرض عشان الشاشة تكبر</div>
 <div id="pad">
   <div class="g" id="dpad" role="group" aria-label="الحركة"><button data-k="l" aria-label="تحرك شمال">◀</button><button data-k="r" aria-label="تحرك يمين">▶</button></div>
-  <div class="g" role="group" aria-label="الأكشن"><button data-k="w" aria-label="تبديل السلاح">تبديل</button><button data-k="g" aria-label="قنبلة">قنبلة</button><button data-k="j" aria-label="نط">نط</button><button data-k="f" class="fire" aria-label="ضرب">ضرب</button></div>
+  <div class="g" role="group" aria-label="الأكشن"><button data-k="w" aria-label="تبديل السلاح">تبديل</button><button data-k="g" aria-label="قنبلة">قنبلة</button><button data-k="d" aria-label="انبطاح">انبطاح</button><button data-k="j" aria-label="نط">نط</button><button data-k="f" class="fire" aria-label="ضرب">ضرب</button></div>
 </div>
 <script>
 {
@@ -277,8 +277,8 @@ for(const [n,o] of [['boss2',{root:-3,tone:'square',vol:.05,bpm:144,rot:16,dr:'D
 function setTheme(t){if(theme!==t){theme=t;mStep=0}}
 
 /* ---------- input ---------- */
-const keys={l:0,r:0,j:0,f:0,g:0,w:0},prev={};
-const KM={KeyN:'n',KeyQ:'w',KeyE:'w',Tab:'w',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',KeyX:'j',Space:'j',KeyZ:'f',KeyJ:'f',KeyC:'g',KeyK:'g'};
+const keys={l:0,r:0,j:0,f:0,g:0,w:0,d:0},prev={};
+const KM={KeyN:'n',KeyQ:'w',KeyE:'w',Tab:'w',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',ArrowDown:'d',KeyS:'d',KeyW:'j',KeyX:'j',Space:'j',KeyZ:'f',KeyJ:'f',KeyC:'g',KeyK:'g'};
 const SET={diff:'normal',god:'0',bs:64,touch:'auto',lefty:'0',auto:'0',shake:matchMedia('(prefers-reduced-motion: reduce)').matches?'0':'1',vib:'1',mus:55,sfx:70};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('shamsSettings')||'{}'))}catch(e){}
 function applySet(){document.documentElement.style.setProperty('--bs',SET.bs+'px');const b=document.body.classList;b.toggle('lefty',SET.lefty==='1');b.toggle('touchOn',SET.touch==='on');b.toggle('touchOff',SET.touch==='off');if(SET.touch==='on')b.add('touch');else if(!isTouch)b.remove('touch');
@@ -454,7 +454,7 @@ let HR=null,healUsed=false,healT=0,askedSh=false,SHV=null,shWreck=null;const MAX
 function give(g,n){if(P.gun===g){P.ammo+=n;return}if(P.gun!=='p')P.bag[P.gun]=P.ammo;P.ammo=(P.bag[g]||0)+n;delete P.bag[g];P.gun=g}
 function noAmmo(){P.ammo=0;const o=ORD.find(k=>k!=='p'&&P.bag[k]>0);if(o){P.gun=o;P.ammo=P.bag[o];delete P.bag[o]}else P.gun='p';hud(true)}
 function switchW(){const have=ORD.filter(k=>k==='p'||k===P.gun||P.bag[k]>0);if(have.length<2)return;const nx=have[(have.indexOf(P.gun)+1)%have.length];if(P.gun!=='p')P.bag[P.gun]=P.ammo;P.gun=nx;P.ammo=nx==='p'?0:P.bag[nx];delete P.bag[nx];tone(500,900,.06,'square',.05);banner(WPN[nx]?WPN[nx].name:'مسدس','toast');hud(true)}
-const DIFF=()=>({easy:{d:.5,e:.7,b:.7},normal:{d:1,e:1,b:1},hard:{d:1.5,e:1.3,b:1.4}})[SET.diff]||{d:1,e:1,b:1};
+const DIFF=()=>({easy:{d:.6,e:.8,b:.8},normal:{d:1.3,e:1.25,b:1.25},hard:{d:1.9,e:1.6,b:1.7}})[SET.diff]||{d:1,e:1,b:1};
 let nukes=1;
 let nukeFx=null;
 function nuke(){if(state!=='play'||P.dead||nukes<=0||nukeFx)return;nukes--;$('nukeN').textContent=nukes;$('nukeB').disabled=true;nukeFx={t:0,x:cam+W/2};banner('ضربة نووية!');
@@ -475,7 +475,7 @@ function updShilka(){const v=SHV;
  if(v.st!=='ride'){const tgt=Math.min(Math.max(v.x,P.x+P.w/2+60),cam+W-42);if(v.st==='wait'){if(tgt>v.x+1){v.x+=Math.min(2.2,tgt-v.x);v.drv=1}else v.drv=0}else v.x=tgt}
  if(v.st==='drop'){v.y+=1.3;if(v.y>=GY+2){v.y=GY+2;v.st='land';v.t=30;sfx.boom();shake=6;puff(v.x,GY-2,12,['#c9b48a','#8a7a5a'])}}
  else if(v.st==='land'){if(--v.t<=0){v.st='wait';banner('اركب الشيلكا!','toast')}}
- else if(v.st==='wait'){if(!P.dead&&Math.abs(P.x+7-v.x)<26){v.st='ride';P.w=56;P.h=24;P.x=v.x-28;P.y=GY-24;P.vy=0;tone(300,600,.15,'square',.06);hud(true)}}
+ else if(v.st==='wait'){if(!P.dead&&Math.abs(P.x+7-v.x)<26){v.st='ride';P.prone=false;P.w=56;P.h=24;P.x=v.x-28;P.y=GY-24;P.vy=0;tone(300,600,.15,'square',.06);hud(true)}}
  else if(v.st==='ride'){v.x=P.x+P.w/2;if(pressed('j'))v.up=!v.up;
   if(firing()&&P.cd<=0){P.cd=4;v.fire=6;const up=v.up,fx=P.x+(P.face>0?P.w:0),fy=P.y+(up?-6:4)+((frame>>2)%2)*2;bullets.push({x:fx,y:fy,vx:(up?4:6)*P.face,vy:up?-4:rnd(-.15,.15),w:6,h:3,dmg:2,trc:1});tone(420,160,.05,'square',.04);parts.push({x:P.x+P.w/2,y:P.y+4,vx:-P.face*rnd(.5,1.2),vy:-rnd(1,2),life:22,max:22,c:'#d9a93a',s:1.5})}
   if(v.fire>0)v.fire--}}
@@ -524,7 +524,7 @@ function update(){frame++;
  if(state==='bossdie'){winT++;if(L.boss==='tank'||L.boss==='train'||L.boss==='htank'||L.boss==='mtower')boss.fr=2;if(L.boss==='mech')boss.fr=3;if(L.boss==='bunker')boss.fr=2;if(L.boss==='btower')boss.fr=3;if(L.boss==='rail')boss.fr=2;if(L.boss==='sci')boss.fr=3;if(L.boss==='zep')boss.fr=3;if(L.boss==='set')boss.fr=3;if(winT%8===0)boom(boss.x+rnd(0,boss.w),boss.y+rnd(-10,44),rnd(14,26),0,false);updParts();if(winT>130)finish(true);prevKeys();return}
  // player
  if(!P.dead){
-  const inSand=L.sand&&P.ground&&L.sand.some(sx=>P.x+P.w>sx+4&&P.x<sx+40);P.vx=(keys.r-keys.l)*(inSand?.55:1.45);if(SHV&&SHV.st==='ride')P.vx*=.75;if(P.vx)P.face=Math.sign(P.vx);
+  const inSand=L.sand&&P.ground&&L.sand.some(sx=>P.x+P.w>sx+4&&P.x<sx+40);P.vx=(keys.r-keys.l)*(inSand?.55:1.45);if(SHV&&SHV.st==='ride')P.vx*=.75;if(P.vx)P.face=Math.sign(P.vx);const pr=!!keys.d&&P.ground&&!(SHV&&SHV.st==='ride')&&!P.dead&&!pressed('j');if(pr!==!!P.prone){P.prone=pr;if(pr){P.h=14;P.y+=14}else{P.y-=14;P.h=28}}if(P.prone)P.vx*=.3;
   if(pressed('j')&&P.ground&&!(SHV&&SHV.st==='ride')){P.vy=inSand?-4.2:-6.1;P.ground=false;sfx.jump()}
   if(!keys.j&&P.vy<-2.5)P.vy+=.35;
  }else P.vx=0;
@@ -816,7 +816,8 @@ function drawPlats(){if(L.torches)for(const tx of L.torches){const x=tx-cam;if(x
 function blit(img,x,y,flip){x=Math.round(x);y=Math.round(y);if(!flip)return ctx.drawImage(img,x,y);ctx.save();ctx.translate(x+img.width,y);ctx.scale(-1,1);ctx.drawImage(img,0,0);ctx.restore()}
 function flashOn(on){if(on)ctx.filter='brightness(3.5)'}
 const rg=(a,b)=>Array.from({length:b-a},(_,i)=>a+i),WSPR={mg:{idle:[0,1],run:[2,3,4],fire:[5,6]},sg:{idle:[0,1],run:rg(2,6),fire:[6,7]},fl:{idle:[0,1],run:rg(2,6),fire:[6,8]},lz:{idle:[0,1],run:rg(2,6),fire:[6,7]},rpg:{idle:[0,1],run:rg(2,6),fire:[6,7]}};
-function drawHero(){if(SHV&&SHV.st==='ride'){if(P.inv>0&&(P.inv>>2)%2)return;const v=SHV,i=v.up?4:v.fire?2+((frame>>2)%2):(P.vx?(P.anim>>2)%2:0);sp('shilka',i,P.x+P.w/2-cam,P.y+P.h+2,P.face<0);return}
+function drawHero(){if(P.prone&&!P.dead&&!(SHV&&SHV.st==='ride')){const by=P.y+P.h;ctx.save();ctx.translate(0,by);ctx.scale(1,.5);ctx.translate(0,-by);drawHero0();ctx.restore()}else drawHero0()}
+function drawHero0(){if(SHV&&SHV.st==='ride'){if(P.inv>0&&(P.inv>>2)%2)return;const v=SHV,i=v.up?4:v.fire?2+((frame>>2)%2):(P.vx?(P.anim>>2)%2:0);sp('shilka',i,P.x+P.w/2-cam,P.y+P.h+2,P.face<0);return}
  if(P.inv>0&&(P.inv>>2)%2&&!P.dead)return;const cx=P.x+P.w/2-cam,by=P.y+P.h,fl=P.face<0;let i;
  if(P.dead){ctx.save();ctx.translate(cx,by);ctx.rotate(-P.face*Math.min(1.5,deadT/20));sp('hero',0,0,0,fl);ctx.restore();return}
  if(P.slash>0)i=16+Math.min(3,(12-P.slash)>>2|0);else if(!P.ground)i=4;else if(P.shootT>0&&P.gun!=='rpg')i=P.shootT>6?14:13;else if(P.vx)i=5+((P.anim>>2)%8);else i=(frame>>4)%4;
