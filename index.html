@@ -165,7 +165,7 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
     <div class="row"><label>غش (صحة ما بتنقصش)</label><button class="opt" data-s="god" data-v="0">مقفول</button><button class="opt" data-s="god" data-v="1">شغال</button></div>
     <div class="row"><label for="musV">صوت الموسيقى</label><input type="range" id="musV" min="0" max="100"></div>
     <div class="row"><label for="sfxV">صوت المؤثرات</label><input type="range" id="sfxV" min="0" max="100"></div>
-    <button class="btn sm" id="setBack">تمام</button></div>
+    <button class="btn sm" id="setBack">تمام</button><p class="keys big" style="opacity:.6">إصدار ٨١</p></div>
   <div id="overO" class="ov hide"><h2 id="overH">وقعت في الرمال!</h2><p class="quip" id="overQ"></p><p class="big" id="overS"></p><button class="btn" id="contOverB" hidden>ارجع لآخر نقطة حفظ</button><button class="btn" id="againB">ابدأ من الأول</button></div>
   <div id="clearO" class="ov hide"><h2>المرحلة اتعدّت!</h2><p class="quip" id="clearQ"></p><div id="clearT" class="rateT"></div><p class="big" id="clearS"></p><button class="btn sm rateB" data-t="clearT">⭐ التقييم</button><button class="btn" id="nextB">المرحلة اللي بعدها</button></div>
   <div id="winO" class="ov hide"><img class="bigface" alt=""><h2>انتصرت يا بطل!</h2><p class="quip" id="winQ"></p><div id="winT" class="rateT"></div><p class="big" id="winS"></p><p>كل الزعماء اتهزموا، من الصحرا للكرملين لسما أوروبا لكوريا… والأخ الأكبر وقع والشاشات طفت.</p><button class="btn sm rateB" data-t="winT">⭐ التقييم</button><button class="btn" id="nextChB" hidden>الفصل التاني: الاتحاد السوفييتي</button><button class="btn" id="again2B">العب تاني</button></div>
@@ -1253,7 +1253,7 @@ $('comO').addEventListener('click',e=>{if(e.target.id!=='comX')comNext()});$('co
 addEventListener('keydown',e=>{if(!comQ)return;e.stopImmediatePropagation();e.preventDefault();if(e.key==='Escape')comNext(true);else comNext()},true);
 $('storyB').onclick=()=>{const m=maxReached(),pg=[];[0,4,5,8,9,13,14,18,19,23].forEach(s=>{if(COM.open[s]&&m>=s)pg.push(COM.open[s]);if(COM.end[s]&&(m>s||comSeen(COM.end[s])))pg.push(COM.end[s])});playComic(pg,()=>{})};
 document.querySelectorAll('.rateB').forEach(b=>b.onclick=()=>{const t=$(b.dataset.t),on=t.classList.toggle('on');b.textContent=on?'إخفاء التقييم':'⭐ التقييم'});reset();state='title';showCont();applySet();requestAnimationFrame(loop);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const hadC=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadC&&!window._rl&&(state==='title'||state==='sel')){window._rl=1;location.reload()}})}
  (()=>{let dp=null;const ib=$('instB'),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|Messenger/i.test(ua);
   const inst=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   if(inst())return;ib.hidden=false;
