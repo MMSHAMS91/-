@@ -423,7 +423,7 @@ $('setB').onclick=()=>{if(state==='play')togglePause();openSet(state==='pause'?'
 $('quitB').onclick=()=>{$('pauseO').classList.add('hide');AC&&AC.resume();document.body.classList.remove('playing');saveGame();state='title';$('bossbar').style.display='none';showCont();$('title').classList.remove('hide')};
 $('nextChB').onclick=()=>{$('nextChB').hidden=true;$('winO').classList.add('hide');if(!document.fullscreenElement)goFull();nextStage()};
 $('nukeB').onclick=nuke;
-$('askYes').onclick=()=>{closeAsk();SHV={st:'drop',x:P.x+60,y:-40,hp:60,max:60,up:false,fire:0,t:0};sfx.free()};$('askNo').onclick=closeAsk;
+$('askYes').onclick=()=>{closeAsk();SHV={st:'drop',x:cam+W/2,y:-40,hp:60,max:60,up:false,fire:0,t:0};sfx.free()};$('askNo').onclick=closeAsk;
 $('nextB').onclick=()=>{if(!document.fullscreenElement)goFull();nextStage()};$('againB').onclick=()=>start(false);$('again2B').onclick=()=>start(false);$('contB').onclick=()=>start(true);$('contOverB').onclick=()=>start(true);
 setInterval(()=>{if(state==='play')saveGame()},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){saveGame();togglePause()}});$('resumeB').onclick=togglePause;$('pauseB').onclick=togglePause;
 $('mute').onclick=()=>{muted=!muted;if(mus)mus.gain.value=muted?0:.55;$('mute').textContent=muted?'✕':'♪'};
@@ -479,10 +479,10 @@ function nukeBlast(){const f=$('nukeF');f.classList.remove('go');void f.offsetWi
  if(boss&&!boss.dead&&!boss.enter){boss.hp=Math.max(1,boss.hp-Math.round(boss.max*.5));boss.flash=30;$('bossHp').style.width=Math.max(0,boss.hp/boss.max*100)+'%'}}
 function closeAsk(){$('askO').classList.add('hide');document.body.classList.add('playing');state='play'}
 function updShilka(){const v=SHV;
- if(v.st!=='ride'){const tgt=Math.min(Math.max(v.x,P.x+P.w/2+60),cam+W-42);if(v.st==='wait'){if(tgt>v.x+1){v.x+=Math.min(2.2,tgt-v.x);v.drv=1}else v.drv=0}else v.x=tgt}
+ if(v.st!=='ride'){v.drv=0;v.x=Math.max(v.x,cam+30)}
  if(v.st==='drop'){v.y+=1.3;if(v.y>=GY+2){v.y=GY+2;v.st='land';v.t=30;sfx.boom();shake=6;puff(v.x,GY-2,12,['#c9b48a','#8a7a5a'])}}
- else if(v.st==='land'){if(--v.t<=0){v.st='wait';banner('اركب الشيلكا!','toast')}}
- else if(v.st==='wait'){if(!P.dead&&Math.abs(P.x+7-v.x)<26){v.st='ride';P.prone=false;P.w=56;P.h=24;P.x=v.x-28;P.y=GY-24;P.vy=0;tone(300,600,.15,'square',.06);hud(true)}}
+ else if(v.st==='land'&&--v.t<=0){v.st='wait';banner('اركب الشيلكا!','toast')}
+ if((v.st==='wait'||v.st==='land')){if(!P.dead&&Math.abs(P.x+7-v.x)<30){v.st='ride';P.prone=false;P.w=56;P.h=24;P.x=v.x-28;P.y=GY-24;P.vy=0;tone(300,600,.15,'square',.06);hud(true)}}
  else if(v.st==='ride'){v.x=P.x+P.w/2;if(pressed('j'))v.up=!v.up;
   if(firing()&&P.cd<=0){P.cd=4;v.fire=6;const up=v.up,fx=P.x+(P.face>0?P.w:0),fy=P.y+(up?-6:4)+((frame>>2)%2)*2;bullets.push({x:fx,y:fy,vx:(up?4:6)*P.face,vy:up?-4:rnd(-.15,.15),w:6,h:3,dmg:2,trc:1});tone(420,160,.05,'square',.04);parts.push({x:P.x+P.w/2,y:P.y+4,vx:-P.face*rnd(.5,1.2),vy:-rnd(1,2),life:22,max:22,c:'#d9a93a',s:1.5})}
   if(v.fire>0)v.fire--}}
