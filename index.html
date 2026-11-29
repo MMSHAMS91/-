@@ -489,7 +489,9 @@ function closeAsk(){$('askO').classList.add('hide');document.body.classList.add(
 function mkCtr(t){const ch=stage>=9?3:stage>=5?2:1,d=DIFF().e;let e={type:t,ctr:1,sp:'ctr'+ch,ch,x:cam+W*(.42+Math.random()*.16),y:GY-30,w:16,h:30,hp:Math.max(2,Math.round(6*d)),t:Math.random()*60|0,dir:-1,flash:0,fr:0};
  if(t==='ct'){e.w=30;e.h=24;e.y=GY-24;e.hp=Math.max(4,Math.round(10*d))}if(t==='cm'){e.x=cam+W+10;e.hp=4;e.planted=0}enemies.push(e);puff(e.x+8,GY-6,6,['#c9b48a','#8a7a5a'])}
 function updShilka(){const v=SHV;
- if(v.st==='ride'&&state==='play'&&(lock?frame%130===0:frame%240===0)&&enemies.filter(e=>e.ctr).length<4){if(lock&&Math.random()<.5)mkCtr(v.k==='sh'?'ca':v.k==='heli'?'cs':'ct');mkCtr(v.k==='sh'?'ca':v.k==='heli'?'cs':(Math.random()<.5?'ct':'cm'))}
+ const ctT=()=>v.k==='sh'?'ca':v.k==='heli'?'cs':(Math.random()<.5?'ct':'cm'),nC=enemies.filter(e=>e.ctr&&!e.dead).length;
+ if(v.st==='ride'&&state==='play'&&lock&&boss&&!boss.dead){if(nC<4){v.ctrT=(v.ctrT===undefined?1:v.ctrT)-1;if(v.ctrT<=0){mkCtr(ctT());v.ctrT=120}}else v.ctrT=120}
+ else if(v.st==='ride'&&state==='play'&&!lock&&frame%240===0&&nC<2){mkCtr(v.k==='sh'?'ca':v.k==='heli'?'cs':(Math.random()<.5?'ct':'cm'))}
  if(repFx>0)repFx--;
  if(v.st==='ride'&&!repDone&&DIFF().air&&v.hp<=v.max/2){repDone=true;repK={x:Math.min(cam+W-40,P.x+P.w/2+110),y:-10,st:0};banner('صندوق تصليح جاي من فوق!','toast');sfx.free()}
  if(repK){if(!repK.st){repK.y+=.9;if(repK.y>=GY+2){repK.y=GY+2;repK.st=1;puff(repK.x,GY-2,6,['#c9b48a','#8a7a5a'])}}repK.x=Math.max(repK.x,cam+16);
