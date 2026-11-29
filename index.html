@@ -91,7 +91,7 @@ h1.lg{margin:0;line-height:0}
 #joy{width:calc(var(--bs,62px)*2.3);height:calc(var(--bs,62px)*2.3);background:url(assets/ui_dpad0.png) center/contain no-repeat;opacity:.55;touch-action:none;pointer-events:auto;border-radius:50%}
 #joy[data-d]:not([data-d=""]){opacity:.85}#joy[data-d=l]{background-image:url(assets/ui_dpad1.png)}#joy[data-d=r]{background-image:url(assets/ui_dpad2.png)}#joy[data-d=u]{background-image:url(assets/ui_dpad3.png)}#joy[data-d=d]{background-image:url(assets/ui_dpad4.png)}
 .lefty #pad{flex-direction:row-reverse}
-.touchOn #pad{display:none}.touchOn.playing #pad{display:flex}.touchOff.playing #pad{display:none!important}body.cut #pad,body.cut #nukeB,body.cut #hud,body.cut #bossbar,body.cut #banner,body.cut #mis,body.cut #toast{display:none!important}
+.touchOn #pad{display:none}.touchOn.playing #pad{display:flex}.touchOff.playing #pad{display:none!important}.rateT:not(.on){display:none!important}body.cut #pad,body.cut #nukeB,body.cut #hud,body.cut #bossbar,body.cut #banner,body.cut #mis,body.cut #toast{display:none!important}
 #hpw{display:inline-block;width:clamp(70px,14vw,140px);height:12px;border:2px solid #fff;border-radius:6px;background:#3b0d0d;overflow:hidden;vertical-align:middle}#hpw i{display:block;height:100%;background:#4cd964;transition:width .15s}
 #hpx{position:relative;display:inline-block;height:28px;width:74px;vertical-align:middle;direction:ltr}#hpx img{position:absolute;left:0;top:0;height:28px;width:74px;border:0}#hpf{transition:clip-path .15s}#hpf.low{animation:hpP .6s infinite alternate}@keyframes hpP{to{filter:brightness(1.6)}}
 #hpn{font-size:.95em!important;margin-inline-start:4px}
@@ -167,8 +167,8 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
     <div class="row"><label for="sfxV">صوت المؤثرات</label><input type="range" id="sfxV" min="0" max="100"></div>
     <button class="btn sm" id="setBack">تمام</button></div>
   <div id="overO" class="ov hide"><h2 id="overH">وقعت في الرمال!</h2><p class="quip" id="overQ"></p><p class="big" id="overS"></p><button class="btn" id="contOverB" hidden>ارجع لآخر نقطة حفظ</button><button class="btn" id="againB">ابدأ من الأول</button></div>
-  <div id="clearO" class="ov hide"><h2>المرحلة اتعدّت!</h2><p class="quip" id="clearQ"></p><div id="clearT"></div><p class="big" id="clearS"></p><button class="btn" id="nextB">المرحلة اللي بعدها</button></div>
-  <div id="winO" class="ov hide"><img class="bigface" alt=""><h2>انتصرت يا بطل!</h2><p class="quip" id="winQ"></p><div id="winT"></div><p class="big" id="winS"></p><p>كل الزعماء اتهزموا، من الصحرا للكرملين لسما أوروبا لكوريا… والأخ الأكبر وقع والشاشات طفت.</p><button class="btn" id="nextChB" hidden>الفصل التاني: الاتحاد السوفييتي</button><button class="btn" id="again2B">العب تاني</button></div>
+  <div id="clearO" class="ov hide"><h2>المرحلة اتعدّت!</h2><p class="quip" id="clearQ"></p><div id="clearT" class="rateT"></div><p class="big" id="clearS"></p><button class="btn sm rateB" data-t="clearT">⭐ التقييم</button><button class="btn" id="nextB">المرحلة اللي بعدها</button></div>
+  <div id="winO" class="ov hide"><img class="bigface" alt=""><h2>انتصرت يا بطل!</h2><p class="quip" id="winQ"></p><div id="winT" class="rateT"></div><p class="big" id="winS"></p><p>كل الزعماء اتهزموا، من الصحرا للكرملين لسما أوروبا لكوريا… والأخ الأكبر وقع والشاشات طفت.</p><button class="btn sm rateB" data-t="winT">⭐ التقييم</button><button class="btn" id="nextChB" hidden>الفصل التاني: الاتحاد السوفييتي</button><button class="btn" id="again2B">العب تاني</button></div>
 </div>
 <div id="rot">لف الموبايل بالعرض عشان الشاشة تكبر</div>
 <div id="pad">
@@ -588,7 +588,7 @@ function stageStars(){const fr=freedX.size,tot=(HOST||[]).length,sec=Math.round(
 function finish(win,noCom){if(win&&!noCom&&COM.end[stage]){document.body.classList.remove('playing');$('mis').classList.remove('go');$('bossbar').style.display='none';state='comic';playComic(COM.end[stage],()=>finish(true,true));return}document.body.classList.remove('playing');$('mis').classList.remove('go');try{if(score>best){best=score;localStorage.setItem('shamsBest',best)}}catch(e){}
  if(win&&stage>=LEVELS.length-1)clearSave();showCont();$('best').textContent='أعلى نتيجة: '+best;const msg='نتيجتك '+score+' · أعلى نتيجة '+best;
  $('bossbar').style.display='none';if(win&&stage===4&&LEVELS.length>5){state='win';$('winQ').textContent=quip(true);$('winS').textContent='خلّصت فصل مصر · نتيجتك '+score;$('nextChB').hidden=false;$('winO').classList.remove('hide');saveNext();$('bossbar').style.display='none';return}
- if(win){const st=stageStars();$('clearT').innerHTML=st.html;$('winT').innerHTML=st.html}
+ if(win){const st=stageStars();$('clearT').innerHTML=st.html;$('winT').innerHTML=st.html;document.querySelectorAll('.rateT').forEach(e=>e.classList.remove('on'));document.querySelectorAll('.rateB').forEach(b=>b.textContent='⭐ التقييم')}
  if(win&&stage<LEVELS.length-1){state='clear';$('clearQ').textContent=quip(true);{const ch=CHN(),e3=ch===3,cO=$('clearO');cO.style.background=(e3?'linear-gradient(#1b110bf0 0%,#1b110baa 35%,#1b110b00 60%)':'linear-gradient(#1b110b22 35%,#1b110bf0 80%)')+',url(assets/clr'+ch+'.jpg) center/cover';cO.style.justifyContent=e3?'flex-start':'flex-end';cO.style.paddingTop=e3?'3%':''}$('clearS').textContent='نتيجتك لحد دلوقتي '+score;$('clearO').classList.remove('hide');saveNext();return}
  if(win){$('nextChB').hidden=true;state='win';$('winQ').textContent=quip(true);if(stage>=9)$('winO').style.background='linear-gradient(#1b110b22 35%,#1b110bf0 80%),url(assets/clr'+CHN()+'.jpg) center/cover';$('winS').textContent=msg;$('winO').classList.remove('hide')}else{state='over';const c=CHN();$('overH').textContent=['','وقعت في الرمال!','اتقبض عليك في التلج!','وقعت في الوحل!','اتقبض عليك عند السلك!','الأخ الأكبر شافك!'][c];$('overQ').textContent=quip(false);$('overO').style.background='linear-gradient(#0b0b10f0 0%,#0b0b10aa 40%,#0b0b1000 65%),url(assets/ov'+c+'.jpg) center/cover';$('overS').textContent=msg;$('overO').classList.remove('hide')}}
 
@@ -1252,7 +1252,7 @@ let fpsA=16;
 $('comO').addEventListener('click',e=>{if(e.target.id!=='comX')comNext()});$('comX').addEventListener('click',e=>{e.stopPropagation();comNext(true)});
 addEventListener('keydown',e=>{if(!comQ)return;e.stopImmediatePropagation();e.preventDefault();if(e.key==='Escape')comNext(true);else comNext()},true);
 $('storyB').onclick=()=>{const m=maxReached(),pg=[];[0,4,5,8,9,13,14,18,19,23].forEach(s=>{if(COM.open[s]&&m>=s)pg.push(COM.open[s]);if(COM.end[s]&&(m>s||comSeen(COM.end[s])))pg.push(COM.end[s])});playComic(pg,()=>{})};
-reset();state='title';showCont();applySet();requestAnimationFrame(loop);
+document.querySelectorAll('.rateB').forEach(b=>b.onclick=()=>{const t=$(b.dataset.t),on=t.classList.toggle('on');b.textContent=on?'إخفاء التقييم':'⭐ التقييم'});reset();state='title';showCont();applySet();requestAnimationFrame(loop);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  (()=>{let dp=null;const ib=$('instB'),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|Messenger/i.test(ua);
   const inst=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
