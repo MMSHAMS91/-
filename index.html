@@ -408,6 +408,7 @@ function nukeBlast(){const f=$('nukeF');f.classList.remove('go');void f.offsetWi
  if(boss&&!boss.dead&&!boss.enter){boss.hp=Math.max(1,boss.hp-Math.round(boss.max*.5));boss.flash=30;$('bossHp').style.width=Math.max(0,boss.hp/boss.max*100)+'%'}}
 function closeAsk(){$('askO').classList.add('hide');document.body.classList.add('playing');state='play'}
 function updShilka(){const v=SHV;
+ if(v.st!=='ride'){const tgt=Math.min(Math.max(v.x,P.x+P.w/2+60),cam+W-42);if(v.st==='wait'){if(tgt>v.x+1){v.x+=Math.min(2.2,tgt-v.x);v.drv=1}else v.drv=0}else v.x=tgt}
  if(v.st==='drop'){v.y+=1.3;if(v.y>=GY+2){v.y=GY+2;v.st='land';v.t=30;sfx.boom();shake=6;puff(v.x,GY-2,12,['#c9b48a','#8a7a5a'])}}
  else if(v.st==='land'){if(--v.t<=0){v.st='wait';banner('اركب الشيلكا!','toast')}}
  else if(v.st==='wait'){if(!P.dead&&Math.abs(P.x+7-v.x)<26){v.st='ride';P.w=56;P.h=24;P.x=v.x-28;P.y=GY-24;P.vy=0;tone(300,600,.15,'square',.06);hud(true)}}
@@ -703,7 +704,7 @@ function draw(){
   for(const c of CPS){const x=c-cam;if(x<-30||x>W+30)continue;sp('items',c<=cpReached?7:6,x,GY+1,false)}
   {const hx=L.end-380-cam;if(hx>-60&&hx<W+60){sp('tent',healUsed&&healT<=0?2:healT>0?1:0,hx,GY+2,false);if(healT>0)sp('tent',3+((healT>>3)%3),P.x+P.w/2-cam,P.y+6,false)}}
   if(shWreck){const x=shWreck.x-cam;if(x>-60&&x<W+60)sp('shilka',7,x,GY+2,shWreck.f<0)}
-  if(SHV&&SHV.st!=='ride'){const x=SHV.x-cam;sp('flakfx',7+((frame>>4)%2),x+30,GY+1,false);sp('shilka',SHV.st==='drop'?5:SHV.st==='land'?6:0,x,SHV.y,false)}
+  if(SHV&&SHV.st!=='ride'){const x=SHV.x-cam;sp('flakfx',7+((frame>>4)%2),x+30,GY+1,false);sp('shilka',SHV.st==='drop'?5:SHV.st==='land'?6:SHV.drv?(frame>>2)%2:0,x,SHV.y,false)}
   const IT={coin:0,heart:1,bomb:2,mg:3};
   for(const h of hostages){const cx=h.x+h.w/2-cam;if(!h.free)sp('items',4,cx,GY+1,false);else sp('items',5,cx,GY+1-(h.t<20?Math.abs(Math.sin(h.t/4))*6:0),h.t>=45)}
   const CR={mg:0,sg:1,fl:2,lz:3,rpg:4};for(const p of pickups)if(CR[p.type]!==undefined){sp('crates',CR[p.type],p.x+p.w/2-cam,p.y+p.h+Math.sin(frame/8),false)}else if(0){const w=WPN[p.type],cx=p.x+p.w/2-cam,by=p.y+p.h+Math.sin(frame/8);sp('items',3,cx,by,false);ctx.fillStyle=w.c;ctx.fillRect(cx-4,by-9,8,7);ctx.fillStyle='#fff';ctx.font='bold 6px Cairo,sans-serif';ctx.textAlign='center';ctx.fillText(w.l,cx,by-3.2)}else if(p.type==='rpg')sp('rpg',12,p.x+p.w/2-cam,p.y+p.h+Math.sin(frame/8),false);else sp('items',IT[p.type],p.x+p.w/2-cam,p.y+p.h+(p.vy?0:Math.sin(frame/8)),false)
