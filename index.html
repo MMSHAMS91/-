@@ -26,7 +26,9 @@ html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 30%,#3a2
 #stage{position:absolute;left:50%;top:0;transform:translateX(-50%);overflow:hidden}
 html,body{background:#1b110b}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-#clearO{background-size:cover!important;background-position:center!important;justify-content:flex-end;padding-bottom:4%}
+#clearO{justify-content:flex-end;padding-bottom:4%}
+#overO{justify-content:flex-start;padding-top:3%}
+.quip{font-size:clamp(16px,3vw,26px);color:#ffd23f;font-weight:700;text-shadow:0 2px 0 #000,0 0 8px #000;max-width:80%;margin:.2em auto .5em;line-height:1.5}
 #instO{background:#1b110bf5;z-index:60}
 #winO{background:linear-gradient(#1b110b22 35%,#1b110bf0 80%),url(assets/ending.jpg) center/cover;justify-content:flex-end;padding-bottom:4%}
 #winO .bigface{display:none}
@@ -89,7 +91,7 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
 .btn.sm{font-size:18px;min-height:44px;padding:4px 20px}
 #setO,#selO{justify-content:flex-start;padding-top:10px}#setO h2,#selO h2{font-size:30px}#setO .row{margin:0;gap:6px}
 @media (min-width:760px){#setO:not(.hide){display:grid;grid-template-columns:1fr 1fr;align-content:start;column-gap:18px}#setO h2,#setO #setBack{grid-column:1/-1;justify-self:center}}
-@media (max-height:560px){.ov{gap:2px;justify-content:center}.ov .bigface{width:52px}.ov h1{font-size:clamp(34px,8vh,52px)}.ov h2{font-size:38px}.ov .big{font-size:20px}.ov p:not(.big):not(#best){display:none}.btn{margin:4px 0}}
+@media (max-height:560px){.ov{gap:2px;justify-content:center}.ov .bigface{width:52px}.ov h1{font-size:clamp(34px,8vh,52px)}.ov h2{font-size:38px}.ov .big{font-size:20px}.ov p:not(.big):not(#best):not(.quip){display:none}.btn{margin:4px 0}}
 @media (prefers-reduced-motion:reduce){#banner.go,#toast.go{animation-duration:.01s}}
 </style>
 </head>
@@ -143,9 +145,9 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
     <div class="row"><label for="musV">صوت الموسيقى</label><input type="range" id="musV" min="0" max="100"></div>
     <div class="row"><label for="sfxV">صوت المؤثرات</label><input type="range" id="sfxV" min="0" max="100"></div>
     <button class="btn sm" id="setBack">تمام</button></div>
-  <div id="overO" class="ov hide"><h2>وقعت في الرمال!</h2><p class="big" id="overS"></p><button class="btn" id="contOverB" hidden>ارجع لآخر نقطة حفظ</button><button class="btn" id="againB">ابدأ من الأول</button></div>
-  <div id="clearO" class="ov hide"><h2>المرحلة اتعدّت!</h2><p class="big" id="clearS"></p><button class="btn" id="nextB">المرحلة اللي بعدها</button></div>
-  <div id="winO" class="ov hide"><img class="bigface" alt=""><h2>انتصرت يا بطل!</h2><p class="big" id="winS"></p><p>كل الزعماء اتهزموا، من الصحرا للكرملين لحد سما أوروبا.</p><button class="btn" id="nextChB" hidden>الفصل التاني: الاتحاد السوفييتي</button><button class="btn" id="again2B">العب تاني</button></div>
+  <div id="overO" class="ov hide"><h2 id="overH">وقعت في الرمال!</h2><p class="quip" id="overQ"></p><p class="big" id="overS"></p><button class="btn" id="contOverB" hidden>ارجع لآخر نقطة حفظ</button><button class="btn" id="againB">ابدأ من الأول</button></div>
+  <div id="clearO" class="ov hide"><h2>المرحلة اتعدّت!</h2><p class="quip" id="clearQ"></p><p class="big" id="clearS"></p><button class="btn" id="nextB">المرحلة اللي بعدها</button></div>
+  <div id="winO" class="ov hide"><img class="bigface" alt=""><h2>انتصرت يا بطل!</h2><p class="quip" id="winQ"></p><p class="big" id="winS"></p><p>كل الزعماء اتهزموا، من الصحرا للكرملين لحد سما أوروبا.</p><button class="btn" id="nextChB" hidden>الفصل التاني: الاتحاد السوفييتي</button><button class="btn" id="again2B">العب تاني</button></div>
 </div>
 <div id="rot">لف الموبايل بالعرض عشان الشاشة تكبر</div>
 <div id="pad">
@@ -419,11 +421,20 @@ $('nextB').onclick=()=>{if(!document.fullscreenElement)goFull();nextStage()};$('
 setInterval(()=>{if(state==='play')saveGame()},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){saveGame();togglePause()}});$('resumeB').onclick=togglePause;$('pauseB').onclick=togglePause;
 $('mute').onclick=()=>{muted=!muted;if(mus)mus.gain.value=muted?0:.55;$('mute').textContent=muted?'✕':'♪'};
 function saveNext(){try{localStorage.setItem('shamsSave',JSON.stringify({stage:stage+1,cp:0,score,bombs:P.bombs,gun:P.gun,ammo:P.ammo,bag:P.bag,hp:MAXHP,freed:[]}))}catch(e){}}
+const QL={g:['إيه يا بطل؟ ده انت كنت بتجري أسرع من الرصاص... بس في الاتجاه الغلط','العدو بيسلّم عليك وبيقولك: تعالى تاني بكرة','متزعلش، حتى رامبو بيقع... بس مش كل خمس دقايق','زرار الضرب هو Z، مش إنك تبص للعدو بحب','إنت متأكد إنك ماسك الموبايل صح؟','الأسرى اللي كنت جاي تفكهم بيضحكوا عليك دلوقتي','في مستوى اسمه «مبتدئ» على فكرة... مفيش عيب','الغش موجود في الإعدادات... بقولك بس، مش بلمّح','حتى العسكري اللي بيحرس الخيمة أحسن منك','المهم المشاركة... لأ بجد، المهم المكسب','النقط اللي جمعتها متجيبش كيس شيبسي','إنت كنت بتلعب ولا بتتفرج؟','قوم يا بطل، الأرض مش سريرك','الطلقة اللي جت فيك كانت ماشية بالراحة على فكرة','المرة الجاية نُط... النط ببلاش','العدو عمل لايك وشير على خسارتك','القنبلة النووية كانت مستنياك تدوس عليها... ومدستش','الأعداء عاملين جروب واتساب اسمه «ضحايا البطل» وانت مش فيه','الجيم أوفر ده بيحبك، كل شوية يقابلك','حتى الشيلكا زعلت منك ومشيت'],
+ c1:['ست بيضحك وبيقول: الرمل ده بتاعي يا حبيبي','حتى العقارب بقت بتشفق عليك','النسور مستنية العشا... يلا قوم قبل ما تبقى إنت العشا','أبو الهول شاف اللي حصل وعمل نفسه مش واخد باله','حورس قافل الموبايل ومش راضي يرد'],
+ c2:['الرفاق بيقولولك: البرد ده مش لعب عيال','اتقبض عليك... هتقضي الشتا في سيبيريا تقشّر بطاطس','الدبابة السوفييتي مستنياك وهي بتشرب شاي بالليمون','الجنرال الحديدي كتب عنك تقرير: «ضعيف، يحتاج تدريب»','حتى التلج بيضحك عليك... وهو بيقع على راسك'],
+ c3:['الزيبلين بيصورك من فوق ويبعت الصورة لأصحابه','المطر غسلك... بس مغسلش الخيبة','الشتوكا عدّت جنبك ومخدتش بالها إنك موجود','الدكتور المجنون عايز ياخدك تجربة في المعمل','عساكر المظلات نزلوا عليك وانت لسه بتربط الجزمة']};
+const QW={g:['إيه ده؟ كسبت بجد؟ ولا الغش كان شغال؟','عدّيتها... بالعافية، بس عدّيتها','العدو بيطلب إعادة، بيقول كان بيرد على تليفون','متتغرش، دي كانت المرحلة السهلة','الأسرى عاملينلك تمثال... من الطين','كسبت، بس صحتك اللي فاضلة بتقول كلام تاني','خلاص بقيت أسطورة... في الشارع بتاعكم بس','الزعيم قدّم استقالته بعد اللي عملته فيه','إنت جامد... بس متقولش لحد إني قلت كده','اشرب مية واستعد، اللي جاي أوحش','برافو! دلوقتي روح نام بقى','الأعداء فتحوا عزا في الجروب بتاعهم','حتى الكمبيوتر اتفاجئ إنك كسبت','شكلك كنت بتتمرن في السر'],
+ c1:['ست راح يشتكي لأبوه','العقرب المعدني بقى خردة بتتباع بالكيلو','أبو الهول غمزلك... أول مرة من خمس آلاف سنة','حورس بيقولك: كده الصحرا بقت أنضف'],
+ c2:['الرفاق عاملينلك حفلة... وانت مش معزوم','خدت الدبابة وكمان البطانية','الكرملين بيدور على بطل زيك... بس مش هيلاقي','الجنرال الحديدي صدّى من الكسوف'],
+ c3:['الزيبلين نزل يركن ومش لاقي مكان','أوروبا بتقولك شكراً... بس بلغة مش فاهمها','الدكتور المجنون رجع يذاكر من الأول','الأسرى الأوروبيين بيتعلموا عربي عشان يشكروك']};
+let lastQ='';function quip(win){const ch=stage>=9?'c3':stage>=5?'c2':'c1',T=win?QW:QL,a=T.g.concat(T[ch],T[ch]);let q;do q=a[Math.random()*a.length|0];while(q===lastQ);lastQ=q;return q}
 function finish(win){document.body.classList.remove('playing');try{if(score>best){best=score;localStorage.setItem('shamsBest',best)}}catch(e){}
  if(win&&stage>=LEVELS.length-1)clearSave();showCont();$('best').textContent='أعلى نتيجة: '+best;const msg='نتيجتك '+score+' · أعلى نتيجة '+best;
- $('bossbar').style.display='none';if(win&&stage===4&&LEVELS.length>5){state='win';$('winS').textContent='خلّصت فصل مصر · نتيجتك '+score;$('nextChB').hidden=false;$('winO').classList.remove('hide');saveNext();$('bossbar').style.display='none';return}
- if(win&&stage<LEVELS.length-1){state='clear';$('clearO').style.background='linear-gradient(#1b110b22 35%,#1b110bf0 80%),url(assets/clr'+(stage>=9?3:stage>=5?2:1)+'.jpg) '+(stage>=9?'center top':'center')+'/cover';$('clearS').textContent='نتيجتك لحد دلوقتي '+score;$('clearO').classList.remove('hide');saveNext();return}
- if(win){$('nextChB').hidden=true;state='win';if(stage>=9)$('winO').style.background='linear-gradient(#1b110b22 35%,#1b110bf0 80%),url(assets/clr3.jpg) center/cover';$('winS').textContent=msg;$('winO').classList.remove('hide')}else{state='over';$('overS').textContent=msg;$('overO').classList.remove('hide')}}
+ $('bossbar').style.display='none';if(win&&stage===4&&LEVELS.length>5){state='win';$('winQ').textContent=quip(true);$('winS').textContent='خلّصت فصل مصر · نتيجتك '+score;$('nextChB').hidden=false;$('winO').classList.remove('hide');saveNext();$('bossbar').style.display='none';return}
+ if(win&&stage<LEVELS.length-1){state='clear';$('clearQ').textContent=quip(true);{const e3=stage>=9,cO=$('clearO');cO.style.background=(e3?'linear-gradient(#1b110bf0 0%,#1b110baa 35%,#1b110b00 60%)':'linear-gradient(#1b110b22 35%,#1b110bf0 80%)')+',url(assets/clr'+(e3?3:stage>=5?2:1)+'.jpg) center/cover';cO.style.justifyContent=e3?'flex-start':'flex-end';cO.style.paddingTop=e3?'3%':''}$('clearS').textContent='نتيجتك لحد دلوقتي '+score;$('clearO').classList.remove('hide');saveNext();return}
+ if(win){$('nextChB').hidden=true;state='win';$('winQ').textContent=quip(true);if(stage>=9)$('winO').style.background='linear-gradient(#1b110b22 35%,#1b110bf0 80%),url(assets/clr3.jpg) center/cover';$('winS').textContent=msg;$('winO').classList.remove('hide')}else{state='over';const c=stage>=9?3:stage>=5?2:1;$('overH').textContent=['','وقعت في الرمال!','اتقبض عليك في التلج!','وقعت في الوحل!'][c];$('overQ').textContent=quip(false);$('overO').style.background='linear-gradient(#0b0b10f0 0%,#0b0b10aa 40%,#0b0b1000 65%),url(assets/ov'+c+'.jpg) center/cover';$('overS').textContent=msg;$('overO').classList.remove('hide')}}
 
 /* ---------- helpers ---------- */
 const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
