@@ -27,6 +27,7 @@ html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 30%,#3a2
 html,body{background:#1b110b}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 #clearO{background-size:cover!important;background-position:center!important;justify-content:flex-end;padding-bottom:4%}
+#instO{background:#1b110bf5;z-index:60}
 #winO{background:linear-gradient(#1b110b22 35%,#1b110bf0 80%),url(assets/ending.jpg) center/cover;justify-content:flex-end;padding-bottom:4%}
 #winO .bigface{display:none}
 #hud{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;gap:10px;padding:6px 8px;background:linear-gradient(#000a,#0000);font-size:clamp(12px,2.2vw,17px);direction:rtl;pointer-events:none}
@@ -116,15 +117,17 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
     <img class="bigface" alt="">
     <h1>شمس الصحراء</h1>
     <p class="big">مغامرة ركض وضرب نار على أنغام الحجاز</p>
-    <p>5 مراحل من الصحرا للنيل للمعبد لقلعة الملثمين، فك الأسرى وخد هداياهم، وفي الآخر واجه ست إله العواصف.</p>
+    <p>14 مرحلة في 3 فصول: صحرا مصر، الاتحاد السوفييتي، وجبهة أوروبا. فك الأسرى وخد هداياهم، واهزم كل الزعماء.</p>
     <button class="btn" id="contB" hidden>كمّل من نقطة الحفظ</button>
     <button class="btn" id="startB">ابدأ المغامرة</button>
+    <button class="btn sm" id="instB" hidden>📲 نزّل اللعبة كتطبيق على موبايلك</button>
     <div class="row" role="group" aria-label="المستوى"><button class="opt" data-s="diff" data-v="easy">مبتدئ</button><button class="opt" data-s="diff" data-v="normal">عادي</button><button class="opt" data-s="diff" data-v="hard">وحش</button></div>
     <div class="row"><button class="btn sm" id="selB">اختار المرحلة</button><button class="btn sm" id="set2B">الإعدادات والتحكم</button></div>
     <p class="keys">الكيبورد: الأسهم أو A/D للحركة · Z أو J ضرب · X أو مسافة نط · C أو K قنبلة · N قنبلة نووية · Q أو E تبديل السلاح · Esc أو P إيقاف · ذراع التحكم مدعوم</p>
     <p class="keys">لما العدو يقرّب منك، الضربة بتبقى بالسيف تلقائياً</p>
     <p id="best" class="keys"></p>
   </div>
+  <div id="instO" class="ov hide" role="dialog" aria-label="تنزيل التطبيق"><h2>📲 نزّل شمس الصحراء</h2><p class="big" id="instT"></p><button class="btn" id="instX">تمام</button></div>
   <div id="askO" class="ov hide" role="dialog" aria-label="طلب دعم"><h2>الزعيم قرّب!</h2><p class="big">تطلب مدرعة شيلكا ZU-23-4 تنزلك بالبراشوت؟</p><div class="row"><button class="btn" id="askYes">أيوه، نزّلها</button><button class="btn sm" id="askNo">لأ، هكمّل لوحدي</button></div></div>
   <div id="pauseO" class="ov hide" role="dialog" aria-label="إيقاف مؤقت"><h2>استراحة محارب</h2><button class="btn" id="resumeB">كمّل</button><div class="row"><button class="btn sm" id="set3B">الإعدادات</button><button class="btn sm" id="quitB">القائمة الرئيسية</button></div></div>
   <div id="selO" class="ov hide" role="dialog" aria-label="اختيار المرحلة"><h2>اختار المرحلة</h2><div class="grid" id="selGrid"></div><button class="btn sm" id="selBack">رجوع</button></div>
@@ -874,6 +877,17 @@ function loop(ts){requestAnimationFrame(loop);pollPad();const dt=Math.min(100,ts
  if(state==='play'||state==='bossdie'){acc+=dt;while(acc>=16.67&&(state==='play'||state==='bossdie')){update();acc-=16.67}}else acc=0;draw()}
 reset();state='title';showCont();applySet();requestAnimationFrame(loop);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ (()=>{let dp=null;const ib=$('instB'),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|Messenger/i.test(ua);
+  const inst=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(inst())return;ib.hidden=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.hidden=false});
+  addEventListener('appinstalled',()=>{ib.hidden=true;dp=null});
+  const tip=t=>{$('instT').innerHTML=t;$('instO').classList.remove('hide')};
+  $('instX').onclick=()=>$('instO').classList.add('hide');
+  ib.onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==='accepted')ib.hidden=true;return}
+   if(inApp)tip('اللينك مفتوح جوه تطبيق تاني (واتساب/فيسبوك). دوس على ⋮ أو ••• فوق واختار <b>«فتح في المتصفح»</b>، وبعدين دوس الزرار ده تاني.');
+   else if(ios)tip('من سفاري: دوس على زرار المشاركة <b>⬆️</b> تحت، وبعدين اختار <b>«إضافة إلى الشاشة الرئيسية»</b>. الأيقونة هتظهر على موبايلك وتفتح اللعبة شاشة كاملة.');
+   else tip('افتح اللينك في <b>كروم</b>، ودوس على ⋮ فوق، واختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.')}})();
 }
 </script>
 </body>
