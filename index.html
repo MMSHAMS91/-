@@ -469,7 +469,7 @@ let medK=null,medDone=false,healFx=0,repK=null,repDone=false,repFx=0,HR=null,hea
 function give(g,n){if(P.gun===g){P.ammo+=n;return}if(P.gun!=='p')P.bag[P.gun]=P.ammo;P.ammo=(P.bag[g]||0)+n;delete P.bag[g];P.gun=g}
 function noAmmo(){P.ammo=0;const o=ORD.find(k=>k!=='p'&&P.bag[k]>0);if(o){P.gun=o;P.ammo=P.bag[o];delete P.bag[o]}else P.gun='p';hud(true)}
 function switchW(){const have=ORD.filter(k=>k==='p'||k===P.gun||P.bag[k]>0);if(have.length<2)return;const nx=have[(have.indexOf(P.gun)+1)%have.length];if(P.gun!=='p')P.bag[P.gun]=P.ammo;P.gun=nx;P.ammo=nx==='p'?0:P.bag[nx];delete P.bag[nx];tone(500,900,.06,'square',.05);banner(WPN[nx]?WPN[nx].name:'مسدس','toast');hud(true)}
-const DIFF=()=>({easy:{d:.5,e:.7,b:.7,v:.8,drop:.5,bombs:15,nk:2,air:1},normal:{d:1,e:1,b:1,v:1,drop:.33,bombs:10,nk:1,air:1},hard:{d:1.8,e:1.6,b:1.8,v:1.3,drop:.18,bombs:5,nk:1,air:0}})[SET.diff]||{d:1,e:1,b:1,v:1,drop:.33,bombs:10,nk:1,air:1};
+const DIFF=()=>({easy:{ce:.7,d:.5,e:1.4,b:.7,v:.8,drop:.5,bombs:15,nk:2,air:1},normal:{ce:1,d:1,e:3,b:1,v:1,drop:.33,bombs:10,nk:1,air:1},hard:{ce:1.6,d:1.8,e:8,b:1.8,v:1.3,drop:.18,bombs:5,nk:1,air:0}})[SET.diff]||{d:1,e:1,b:1,v:1,drop:.33,bombs:10,nk:1,air:1};
 let nukes=1;
 let nukeFx=null;
 function nuke(){if(state!=='play'||P.dead||nukes<=0||nukeFx)return;nukes--;$('nukeN').textContent=nukes;$('nukeB').disabled=true;nukeFx={t:0,x:cam+W/2};banner('ضربة نووية!');
@@ -486,11 +486,11 @@ function nukeBlast(){const f=$('nukeF');f.classList.remove('go');void f.offsetWi
  for(const b of ebullets)b.gone=1;
  if(boss&&!boss.dead&&!boss.enter){boss.hp=Math.max(1,boss.hp-Math.round(boss.max*.5));boss.flash=30;$('bossHp').style.width=Math.max(0,boss.hp/boss.max*100)+'%'}}
 function closeAsk(){$('askO').classList.add('hide');document.body.classList.add('playing');state='play'}
-function mkCtr(t){const ch=stage>=9?3:stage>=5?2:1,d=DIFF().e;let e={type:t,ctr:1,sp:'ctr'+ch,ch,x:cam+W*(.42+Math.random()*.16),y:GY-30,w:16,h:30,hp:Math.max(2,Math.round(6*d)),t:Math.random()*60|0,dir:-1,flash:0,fr:0};
+function mkCtr(t){const ch=stage>=9?3:stage>=5?2:1,d=DIFF().ce*5;let e={type:t,ctr:1,sp:'ctr'+ch,ch,x:cam+W*(.42+Math.random()*.16),y:GY-30,w:16,h:30,hp:Math.max(2,Math.round(6*d)),t:Math.random()*60|0,dir:-1,flash:0,fr:0};
  if(t==='ct'){e.w=30;e.h=24;e.y=GY-24;e.hp=Math.max(4,Math.round(10*d))}if(t==='cm'){e.x=cam+W+10;e.hp=4;e.planted=0}enemies.push(e);puff(e.x+8,GY-6,6,['#c9b48a','#8a7a5a'])}
 function updShilka(){const v=SHV;
  const ctT=()=>v.k==='sh'?'ca':v.k==='heli'?'cs':(Math.random()<.5?'ct':'cm'),nC=enemies.filter(e=>e.ctr&&!e.dead).length;
- if(v.st==='ride'&&state==='play'&&lock&&boss&&!boss.dead){if(nC<4){v.ctrT=(v.ctrT===undefined?1:v.ctrT)-1;if(v.ctrT<=0){mkCtr(ctT());v.ctrT=120}}else v.ctrT=120}
+ if(v.st==='ride'&&state==='play'&&lock&&boss&&!boss.dead){if(nC<4){v.ctrT=(v.ctrT===undefined?1:v.ctrT)-1;if(v.ctrT<=0){mkCtr(ctT());if(nC<3)mkCtr(ctT());v.ctrT=120}}else v.ctrT=120}
  else if(v.st==='ride'&&state==='play'&&!lock&&frame%240===0&&nC<2){mkCtr(v.k==='sh'?'ca':v.k==='heli'?'cs':(Math.random()<.5?'ct':'cm'))}
  if(repFx>0)repFx--;
  if(v.st==='ride'&&!repDone&&DIFF().air&&v.hp<=v.max/2){repDone=true;repK={x:Math.min(cam+W-40,P.x+P.w/2+110),y:-10,st:0};banner('صندوق تصليح جاي من فوق!','toast');sfx.free()}
