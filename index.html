@@ -726,10 +726,10 @@ function update(){frame++;
    if(ov(B,P))hurt(10)}
   else if(L.boss==='train'){const rage=B.hp<B.max/2;
    if(B.lunge>0){B.lunge--;B.x+=B.dir*(B.lunge>22?(rage?3:2.4):-1.1)}else{B.dir=P.x+6<B.x+B.w/2?-1:1;B.x+=Math.sin(B.t/60)*.6}
-   if(B.t%6===0)parts.push({x:B.x+B.w/2+rnd(-20,20),y:B.y-30,vx:rnd(-.3,.3),vy:-.6,life:40,max:40,c:'#d8d2dc',s:3});
+   if(B.t%6===0)parts.push({x:B.x+B.w/2+rnd(-14,14),y:B.y-20,vx:rnd(-.3,.3),vy:-.6,life:40,max:40,c:'#d8d2dc',s:3});
    if(!B.lunge&&B.t%(rage?80:105)===0){const pat=B.k++%3;
     if(pat===0){B.fr=1;B.frT=24;shake=5;sfx.boom();const mx=B.x+B.w/2+B.dir*44;ebullets.push({x:mx,y:GY-46,vx:B.dir*3.4,vy:0,w:10,h:6,fire:1});if(rage)ebullets.push({x:mx,y:GY-12,vx:B.dir*3,vy:0,w:10,h:6,fire:1})}
-    else if(pat===1){for(let i=0;i<(rage?4:3);i++)setTimeout(()=>{if(!boss||boss.dead)return;const tx=B.x+B.w/2,ty=GY-104,ax=P.x+7-tx,ay=P.y+12-ty,m=Math.hypot(ax,ay)||1;ebullets.push({x:tx,y:ty,vx:ax/m*3.2,vy:ay/m*3.2,w:4,h:2});sfx.shot()},i*220)}
+    else if(pat===1){for(let i=0;i<(rage?4:3);i++)setTimeout(()=>{if(!boss||boss.dead)return;const tx=B.x+B.w/2,ty=GY-80,ax=P.x+7-tx,ay=P.y+12-ty,m=Math.hypot(ax,ay)||1;ebullets.push({x:tx,y:ty,vx:ax/m*3.2,vy:ay/m*3.2,w:4,h:2});sfx.shot()},i*220)}
     else{if(enemies.length<3){spawn('rs',0);spawn('sa',30)}B.lunge=50;sfx.slash()}}
    B.x=Math.max(cam+4,Math.min(B.x,cam+W-B.w-4));if(ov(B,P))hurt(10)}
   else if(L.boss==='set'&&B.phase===1){const rage=B.hp<B.max/2;B.dir=P.x+6<B.x+B.w/2?-1:1;
@@ -844,7 +844,7 @@ function drawBandit(e){let i;if(e.sword)i=e.anim?7+((e.anim>>3)%3):6;else if(e.s
  flashOn(e.flash);sp('bandit',i,e.x+e.w/2-cam,e.y+e.h,e.dir<0);ctx.filter='none'}
 function drawScorp(e){flashOn(e.flash);sp('scorp',(e.anim>>3)%4,e.x+e.w/2-cam,e.y+e.h,e.dir<0);ctx.filter='none'}
 function drawVult(e){const f=e.mode==='fly'?e.dir>0:e.vx>0;flashOn(e.flash);if(e.jet){sp(e.jet,e.mode==='dive'?2:e.mode==='rise'?3:(e.t%120)<14?4:(e.t>>2)%2,e.x+e.w/2-cam,e.y+e.h+3,!f);ctx.filter='none';return}sp('vult',e.mode==='dive'?4:(e.t>>3)%4,e.x+e.w/2-cam,e.y+e.h+4,!f);ctx.filter='none'}
-function drawBoss(){const B=boss;if(L.boss==='set'){flashOn(B.flash);if(B.phase===1){ctx.globalAlpha=.35;ctx.fillStyle='#ff3030';ctx.beginPath();ctx.ellipse(B.x+B.w/2-cam,GY-2,22,4,0,0,7);ctx.fill();ctx.globalAlpha=1;sp('set',B.fr,B.x+B.w/2-cam,B.y+B.h+1,B.dir<0)}else sp('beast',B.fr,B.x+B.w/2-cam,GY+1,B.dir<0);ctx.filter='none';return}flashOn(B.flash);sp({croc:'boss2',sphinx:'boss3',tank:'boss4',train:'boss6',htank:'boss7',mtower:'boss8',mech:'boss9',bunker:'boss10',btower:'boss11',rail:'boss12',sci:'boss13',zep:'boss14'}[L.boss]||'boss',B.fr,B.x+B.w/2-cam,B.y+B.h+1+(B.fr?0:Math.round(Math.sin(B.t/10))),B.dir<0);ctx.filter='none'}
+function drawBoss(){const B=boss;if(L.boss==='set'){flashOn(B.flash);if(B.phase===1){ctx.globalAlpha=.35;ctx.fillStyle='#ff3030';ctx.beginPath();ctx.ellipse(B.x+B.w/2-cam,GY-2,22,4,0,0,7);ctx.fill();ctx.globalAlpha=1;sp('set',B.fr,B.x+B.w/2-cam,B.y+B.h+1,B.dir<0)}else sp('beast',B.fr,B.x+B.w/2-cam,GY+1,B.dir<0);ctx.filter='none';return}flashOn(B.flash);{const nm={croc:'boss2',sphinx:'boss3',tank:'boss4',train:'boss6',htank:'boss7',mtower:'boss8',mech:'boss9',bunker:'boss10',btower:'boss11',rail:'boss12',sci:'boss13',zep:'boss14'}[L.boss]||'boss',f0=META[nm][0],sc=Math.min(({train:.68})[L.boss]||1,W*.62/(f0[2]/RS),(GY-24)/(f0[3]/RS)),cx=B.x+B.w/2-cam,by=B.y+B.h+1+(B.fr?0:Math.round(Math.sin(B.t/10)));ctx.save();ctx.translate(cx,by);ctx.scale(sc,sc);sp(nm,B.fr,0,0,B.dir<0);ctx.restore()}ctx.filter='none'}
 function draw(){
  if(state==='title')cam+=.4;
  ctx.setTransform(RS,0,0,RS,0,0);ctx.save();if(shake&&SET.shake==='1')ctx.translate(rnd(-2,2)|0,rnd(-2,2)|0);
