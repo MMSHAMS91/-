@@ -75,6 +75,11 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 #pad{opacity:.85}
 #pad .fire{width:calc(var(--bs,62px)*1.2);height:calc(var(--bs,62px)*1.2);background:#b0400f66}
 #pad .fire.auto{box-shadow:0 0 0 4px #ffd23f}
+#pad button.ib{background:var(--i) center/contain no-repeat!important;background-color:transparent!important;border:0!important;backdrop-filter:none;opacity:.78;border-radius:50%}
+#pad button.ib.on{background-image:var(--p)!important;opacity:1;transform:scale(.94)}
+#pad .act{gap:6px;align-items:flex-end}#pad .col{display:flex;flex-direction:column;gap:6px;align-items:center}
+#joy{width:calc(var(--bs,62px)*2.3);height:calc(var(--bs,62px)*2.3);background:url(assets/ui_dpad0.png) center/contain no-repeat;opacity:.55;touch-action:none;pointer-events:auto;border-radius:50%}
+#joy[data-d]:not([data-d=""]){opacity:.85}#joy[data-d=l]{background-image:url(assets/ui_dpad1.png)}#joy[data-d=r]{background-image:url(assets/ui_dpad2.png)}#joy[data-d=u]{background-image:url(assets/ui_dpad3.png)}#joy[data-d=d]{background-image:url(assets/ui_dpad4.png)}
 .lefty #pad{flex-direction:row-reverse}
 .touchOn #pad{display:none}.touchOn.playing #pad{display:flex}.touchOff.playing #pad{display:none!important}
 #hpw{display:inline-block;width:clamp(70px,14vw,140px);height:12px;border:2px solid #fff;border-radius:6px;background:#3b0d0d;overflow:hidden;vertical-align:middle}#hpw i{display:block;height:100%;background:#4cd964;transition:width .15s}
@@ -125,7 +130,7 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
     <button class="btn sm" id="instB" hidden>📲 نزّل اللعبة كتطبيق على موبايلك</button>
     <div class="row" role="group" aria-label="المستوى"><button class="opt" data-s="diff" data-v="easy">مبتدئ</button><button class="opt" data-s="diff" data-v="normal">عادي</button><button class="opt" data-s="diff" data-v="hard">وحش</button></div>
     <div class="row"><button class="btn sm" id="selB">اختار المرحلة</button><button class="btn sm" id="set2B">الإعدادات والتحكم</button></div>
-    <p class="keys">الكيبورد: الأسهم أو A/D للحركة · Z أو J ضرب · X أو مسافة نط · C أو K قنبلة · N قنبلة نووية · Q أو E تبديل السلاح · Esc أو P إيقاف · ذراع التحكم مدعوم</p>
+    <p class="keys">الكيبورد: الأسهم أو A/D للحركة · Z أو J ضرب · X أو مسافة نط · السهم لتحت أو S انبطاح · V سكينة · C أو K قنبلة · N قنبلة نووية · Q أو E تبديل السلاح · Esc أو P إيقاف · ذراع التحكم مدعوم</p>
     <p class="keys">لما العدو يقرّب منك، الضربة بتبقى بالسيف تلقائياً</p>
     <p id="best" class="keys"></p>
   </div>
@@ -151,8 +156,8 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
 </div>
 <div id="rot">لف الموبايل بالعرض عشان الشاشة تكبر</div>
 <div id="pad">
-  <div class="g" id="dpad" role="group" aria-label="الحركة"><button data-k="l" aria-label="تحرك شمال">◀</button><button data-k="r" aria-label="تحرك يمين">▶</button></div>
-  <div class="g" role="group" aria-label="الأكشن"><button data-k="w" aria-label="تبديل السلاح">تبديل</button><button data-k="g" aria-label="قنبلة">قنبلة</button><button data-k="d" aria-label="انبطاح">انبطاح</button><button data-k="j" aria-label="نط">نط</button><button data-k="f" class="fire" aria-label="ضرب">ضرب</button></div>
+  <div class="g" id="dpad" role="group" aria-label="الحركة"><div id="joy" role="img" aria-label="أسهم الحركة: شمال ويمين، فوق نط، تحت انبطاح"></div></div>
+  <div class="g act" role="group" aria-label="الأكشن"><div class="col"><button data-k="w" class="ib" style="--i:url(assets/ui_sw0.png);--p:url(assets/ui_sw1.png)" aria-label="تبديل السلاح"></button><button data-k="d" class="ib" style="--i:url(assets/ui_prone0.png);--p:url(assets/ui_prone1.png)" aria-label="انبطاح"></button></div><div class="col"><button data-k="g" class="ib" style="--i:url(assets/ui_gren0.png);--p:url(assets/ui_gren1.png)" aria-label="قنبلة"></button><button data-k="j" class="ib" style="--i:url(assets/ui_jump0.png);--p:url(assets/ui_jump1.png)" aria-label="نط"></button></div><div class="col"><button data-k="m" class="ib" style="--i:url(assets/ui_knife0.png);--p:url(assets/ui_knife1.png)" aria-label="سكينة"></button><button data-k="f" class="ib fire" style="--i:url(assets/ui_fire0.png);--p:url(assets/ui_fire1.png)" aria-label="ضرب"></button></div></div>
 </div>
 <script>
 {
@@ -277,8 +282,8 @@ for(const [n,o] of [['boss2',{root:-3,tone:'square',vol:.05,bpm:144,rot:16,dr:'D
 function setTheme(t){if(theme!==t){theme=t;mStep=0}}
 
 /* ---------- input ---------- */
-const keys={l:0,r:0,j:0,f:0,g:0,w:0,d:0},prev={};
-const KM={KeyN:'n',KeyQ:'w',KeyE:'w',Tab:'w',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',ArrowDown:'d',KeyS:'d',KeyW:'j',KeyX:'j',Space:'j',KeyZ:'f',KeyJ:'f',KeyC:'g',KeyK:'g'};
+const keys={l:0,r:0,j:0,f:0,g:0,w:0,d:0,m:0},prev={};
+const KM={KeyN:'n',KeyQ:'w',KeyE:'w',Tab:'w',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',ArrowDown:'d',KeyS:'d',KeyV:'m',KeyL:'m',KeyW:'j',KeyX:'j',Space:'j',KeyZ:'f',KeyJ:'f',KeyC:'g',KeyK:'g'};
 const SET={diff:'normal',god:'0',bs:64,touch:'auto',lefty:'0',auto:'0',shake:matchMedia('(prefers-reduced-motion: reduce)').matches?'0':'1',vib:'1',mus:55,sfx:70};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('shamsSettings')||'{}'))}catch(e){}
 function applySet(){document.documentElement.style.setProperty('--bs',SET.bs+'px');const b=document.body.classList;b.toggle('lefty',SET.lefty==='1');b.toggle('touchOn',SET.touch==='on');b.toggle('touchOff',SET.touch==='off');if(SET.touch==='on')b.add('touch');else if(!isTouch)b.remove('touch');
@@ -296,14 +301,16 @@ document.querySelectorAll('#pad .g:not(#dpad) button').forEach(b=>{const k=b.dat
  const on=e=>{e.preventDefault();vib(12);if(k==='w'){if(state==='play'&&!P.dead)switchW();return}if(k==='f'&&SET.auto==='1'){autoFire=!autoFire;b.classList.toggle('auto',autoFire);return}keys[k]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}};
  const off=e=>{if(k==='f'&&SET.auto==='1')return;keys[k]=0;b.classList.remove('on')};
  b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));});
-{const dp=$('dpad'),bl=dp.querySelector('[data-k=l]'),br=dp.querySelector('[data-k=r]');let pid=null;
- const set=(x)=>{const rl=bl.getBoundingClientRect(),rr=br.getBoundingClientRect(),mid=(rl.left+rl.right+rr.left+rr.right)/4;const left=x<mid;keys.l=left?1:0;keys.r=left?0:1;bl.classList.toggle('on',left);br.classList.toggle('on',!left)};
- const clear=()=>{pid=null;keys.l=keys.r=0;bl.classList.remove('on');br.classList.remove('on')};
- dp.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{dp.setPointerCapture(pid)}catch(_){}vib(10);set(e.clientX)});
- dp.addEventListener('pointermove',e=>{if(e.pointerId===pid)set(e.clientX)});
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>dp.addEventListener(ev,e=>{if(e.pointerId===pid)clear()}));}
+{const jy=$('joy');let pid=null,jj=0,jd=0;
+ const set=(x,y)=>{const r=jy.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),R=r.width/2,dz=R*.16,up=dy<-R*.45?1:0,dn=dy>R*.45?1:0;
+  keys.l=dx<-dz?1:0;keys.r=dx>dz?1:0;if(up!==jj){jj=up;keys.j=up}if(dn!==jd){jd=dn;keys.d=dn}
+  jy.dataset.d=Math.abs(dy)>Math.abs(dx)?(up?'u':dn?'d':''):(dx<-dz?'l':dx>dz?'r':'')};
+ const clear=()=>{pid=null;keys.l=keys.r=0;if(jj)keys.j=0;if(jd)keys.d=0;jj=jd=0;jy.dataset.d=''};
+ jy.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{jy.setPointerCapture(pid)}catch(_){}vib(10);set(e.clientX,e.clientY)});
+ jy.addEventListener('pointermove',e=>{if(e.pointerId===pid)set(e.clientX,e.clientY)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>jy.addEventListener(ev,e=>{if(e.pointerId===pid)clear()}));}
 function pollPad(){const gs=navigator.getGamepads?navigator.getGamepads():[];const g=[...gs].find(Boolean);if(!g)return;const B=i=>!!(g.buttons[i]&&g.buttons[i].pressed),ax=g.axes[0]||0;
- const now={l:ax<-.4||B(14),r:ax>.4||B(15),j:B(0)||B(12),f:B(2)||B(3)||B(7),g:B(1)||B(5)||B(6),w:B(4)};
+ const now={d:(g.axes[1]||0)>.5||B(13),m:B(10)||B(11),l:ax<-.4||B(14),r:ax>.4||B(15),j:B(0)||B(12),f:B(2)||B(3)||B(7),g:B(1)||B(5)||B(6),w:B(4)};
  for(const k in now){if(now[k]!==gpPrev[k]&&state==='play')keys[k]=now[k]?1:0;gpPrev[k]=now[k]}
  const st=B(9);if(st&&!gpPrev.st)togglePause();gpPrev.st=st}
 new MutationObserver(ms=>{for(const m of ms){const el=m.target;if(el.classList.contains('ov')&&!el.classList.contains('hide')){const b=el.querySelector('.btn:not([hidden])');if(b&&!isTouch)setTimeout(()=>b.focus(),30)}}}).observe($('stage'),{subtree:true,attributes:true,attributeFilter:['class']});
@@ -554,6 +561,7 @@ function update(){frame++;
  while(L.fixed&&fixIdx<L.fixed.length&&cam+W+30>=L.fixed[fixIdx][0]){const [fx,ft]=L.fixed[fixIdx++];if(ft==='fx')enemies.push({type:'fx',x:fx,y:GY-22,w:46,h:22,hp:5,t:rnd(0,60)|0,dir:-1,flash:0,up:0});else if(ft==='mn')enemies.push({type:'mn',x:fx,y:GY-22,w:50,h:22,hp:6,t:rnd(0,60)|0,dir:-1,flash:0,burst:0});else if(ft==='mo')enemies.push({type:'mo',x:fx,y:GY-24,w:30,h:24,hp:4,t:rnd(0,60)|0,dir:-1,flash:0,fire:0});else if(ft==='br')enemies.push({type:'br',x:fx,y:GY-18,w:14,h:18,hp:2,t:0,dir:-1,flash:0});else{const pl=PLATS.find(p=>Math.abs(p.x+p.w/2-fx)<30);const py=pl?pl.y:112;enemies.push({type:'sn',x:fx-20,y:py-14,w:40,h:40,hp:2,t:rnd(0,60)|0,dir:-1,flash:0,aim:0,shot:0})}}
  while(spawnIdx<SPAWNS.length&&cam+W>=SPAWNS[spawnIdx][0]){SPAWNS[spawnIdx][1].forEach((t,i)=>spawn(t,i*36));spawnIdx++}
  // fire
+ if(!P.dead&&!(SHV&&SHV.st==='ride')&&pressed('m')&&P.slash<=0){const box={x:P.face>0?P.x+P.w-2:P.x-26,y:P.y-4,w:28,h:P.h+8};enemies.filter(e=>!e.dead&&ov(box,e)).forEach(e=>hit(e,3));if(boss&&!boss.dead&&!boss.enter&&ov(box,boss))hitBoss(3);P.slash=12;P.cd=Math.max(P.cd,10);sfx.slash();parts.push({x:P.x+(P.face>0?18:-6),y:P.y+12,slash:P.face,life:10,max:10})}
  if(!P.dead&&!(SHV&&SHV.st==='ride')&&firing()&&P.cd<=0){
   const box={x:P.face>0?P.x+P.w-2:P.x-22,y:P.y-4,w:24,h:P.h+6};
   const near=enemies.filter(e=>!e.dead&&ov(box,e));const bossNear=boss&&!boss.dead&&!boss.enter&&ov(box,boss);
