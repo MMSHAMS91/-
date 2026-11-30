@@ -165,7 +165,7 @@ input[type=range]{width:160px;height:32px;accent-color:#ff8a3a}
     <div class="row"><label>غش (صحة ما بتنقصش)</label><button class="opt" data-s="god" data-v="0">مقفول</button><button class="opt" data-s="god" data-v="1">شغال</button></div>
     <div class="row"><label for="musV">صوت الموسيقى</label><input type="range" id="musV" min="0" max="100"></div>
     <div class="row"><label for="sfxV">صوت المؤثرات</label><input type="range" id="sfxV" min="0" max="100"></div>
-    <button class="btn sm" id="setBack">تمام</button><p class="keys big" style="opacity:.6">إصدار ٨٩</p></div>
+    <button class="btn sm" id="setBack">تمام</button><p class="keys big" style="opacity:.6">إصدار ٩٠</p></div>
   <div id="overO" class="ov hide"><h2 id="overH">وقعت في الرمال!</h2><p class="quip" id="overQ"></p><p class="big" id="overS"></p><button class="btn" id="contOverB" hidden>ارجع لآخر نقطة حفظ</button><button class="btn" id="againB">ابدأ من الأول</button></div>
   <div id="clearO" class="ov hide"><h2>المرحلة اتعدّت!</h2><p class="quip" id="clearQ"></p><div id="clearT" class="rateT"></div><p class="big" id="clearS"></p><button class="btn sm rateB" data-t="clearT">⭐ التقييم</button><button class="btn" id="nextB">المرحلة اللي بعدها</button></div>
   <div id="winO" class="ov hide"><img class="bigface" alt=""><h2>انتصرت يا بطل!</h2><p class="quip" id="winQ"></p><div id="winT" class="rateT"></div><p class="big" id="winS"></p><p>كل الزعماء اتهزموا، من الصحرا للكرملين لسما أوروبا لكوريا… والأخ الأكبر وقع والشاشات طفت.</p><button class="btn sm rateB" data-t="winT">⭐ التقييم</button><button class="btn" id="nextChB" hidden>الفصل التاني: الاتحاد السوفييتي</button><button class="btn" id="again2B">العب تاني</button></div>
@@ -465,11 +465,11 @@ let brls=[],puds=[],crashes=[],props=[],vents=[],traps=[],rtiles=[],mines=[],sta
  fixed:[[900,'kg'],[1750,'kg'],[2550,'kg'],[3300,'kg']],
  spawns:[[200,['kr']],[400,['kr','kr']],[650,['kj']],[880,['kr','v','kr']],[1150,['kr','kr']],[1400,['kj','kr']],[1650,['kr','kr','v']],[1900,['kr','kr','kr']],[2200,['kj','kr']],[2450,['kr','v','kr']],[2750,['kj','kr','kr']],[3000,['kr','kr','v']],[3250,['kj','kr','kr']]],
  host:[[520,'mg'],[1300,'heart'],[2050,'sg'],[2800,'fl'],[3380,'rpg']],cps:[900,1800,2700,3470],end:3600},
-{name:'المرحلة ١٦: قرية العرض',music:'main16',boss:'kpar',bossName:'المارشال الصغير',snow:1,veh:'sh',bg:[['sky16',.03,0,GY],['far16',.15,GY+6-110,110],['mid16',.45,GY+8-110,110],['ground16',1,GY-1,H-GY+1]],plat:'balc16',
+{name:'المرحلة ١٦: قرية الدعاية',music:'main16',boss:'kpar',bossName:'المارشال الصغير',snow:1,veh:'sh',bg:[['sky16',.03,0,GY],['far16',.15,GY+6-110,110],['mid16',.45,GY+8-110,110],['ground16',1,GY-1,H-GY+1]],plat:'balc16',
  plats:[{x:520,y:110,w:62},{x:900,y:96,w:20,k:'pole16'},{x:1250,y:110,w:62},{x:1700,y:110,w:62},{x:2100,y:96,w:20,k:'pole16'},{x:2500,y:110,w:62},{x:2950,y:110,w:62}],
  puddles:[760,1420,1950,2350,2780,3150],
  fixed:[[550,'kgr'],[1280,'kgr'],[1730,'kgr'],[2530,'kgr'],[2980,'kgr']],
- spawns:[[200,['kp']],[400,['kp','kp']],[650,['kmc']],[880,['kp','v','kp']],[1150,['kp','kp']],[1400,['kmc','kp']],[1650,['kp','kp','v']],[1900,['kp','kp','kp']],[2200,['kmc','kp']],[2450,['kp','v','kp']],[2750,['kmc','kp','kp']],[3000,['kp','kp','v']],[3250,['kmc','kp','kp']]],
+ spawns:[[200,['kr']],[400,['kr','kr']],[650,['kmc']],[880,['kr','v','kr']],[1150,['kr','kr']],[1400,['kmc','kr']],[1650,['kr','kr','v']],[1900,['kr','kr','kr']],[2200,['kmc','kr']],[2450,['kr','v','kr']],[2750,['kmc','kr','kr']],[3000,['kr','kr','v']],[3250,['kmc','kr','kr']]],
  host:[[480,'sg'],[1300,'heart'],[2050,'mg'],[2800,'lz'],[3380,'rpg']],cps:[900,1800,2700,3470],end:3600},
 {name:'المرحلة ١٧: الأنفاق تحت الجبل',music:'main17',boss:'kdrill',bossName:'الحفّار العملاق',veh:'tank',tileSp:'rock17',bg:[['sky17',.03,0,GY],['far17',.15,GY+6-110,110],['mid17',.45,GY+8-110,110],['ground17',1,GY-1,H-GY+1]],plat:'scaf17',
  plats:[{x:540,y:114,w:62},{x:950,y:104,w:44,k:'crate17'},{x:1350,y:114,w:62},{x:1800,y:104,w:44,k:'crate17'},{x:2250,y:114,w:62},{x:2700,y:104,w:44,k:'crate17'},{x:3150,y:114,w:62}],
